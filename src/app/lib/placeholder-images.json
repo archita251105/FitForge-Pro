@@ -1,0 +1,28 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Premium gym interior with neon lighting",
+      "imageUrl": "https://picsum.photos/seed/fit1/1200/800",
+      "imageHint": "gym neon"
+    },
+    {
+      "id": "squat",
+      "description": "Man performing barbell squat",
+      "imageUrl": "https://picsum.photos/seed/squat/600/400",
+      "imageHint": "squat workout"
+    },
+    {
+      "id": "bench",
+      "description": "Woman performing bench press",
+      "imageUrl": "https://picsum.photos/seed/bench/600/400",
+      "imageHint": "bench press"
+    },
+    {
+      "id": "yoga",
+      "description": "Peaceful yoga session in dark room",
+      "imageUrl": "https://picsum.photos/seed/yoga/600/400",
+      "imageHint": "yoga stretch"
+    }
+  ]
+}
