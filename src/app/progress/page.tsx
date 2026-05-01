@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -42,8 +43,10 @@ export default function ProgressPage() {
       setProfile(JSON.parse(savedProfile));
     }
 
-    const savedSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
-    setSessions(savedSessions);
+    const savedSessionsData = localStorage.getItem("fitforge_sessions");
+    if (savedSessionsData) {
+      setSessions(JSON.parse(savedSessionsData));
+    }
   }, []);
 
   const deleteSession = (id: string) => {
@@ -63,7 +66,7 @@ export default function ProgressPage() {
   const totalCalories = sessions.reduce((acc, s) => acc + s.calories, 0);
   const totalSteps = sessions.reduce((acc, s) => acc + s.steps, 0);
   const avgCompletion = totalWorkouts > 0 
-    ? Math.round(sessions.reduce((acc, s) => acc + s.completionPercentage, 0) / totalWorkouts) 
+    ? Math.round(sessions.reduce((acc, s) => acc + (s.completionPercentage || 0), 0) / totalWorkouts) 
     : 0;
 
   const last7Days = sessions.filter(s => {
@@ -71,8 +74,6 @@ export default function ProgressPage() {
     const now = new Date();
     return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
   });
-
-  const latestWorkout = sessions[0];
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -160,7 +161,7 @@ export default function ProgressPage() {
           <div className="space-y-3">
             {sessions.length > 0 ? (
               sessions.map((session) => (
-                <GlassCard key={session.id} className="p-4 flex items-center justify-between border-white/5 group hover:border-primary/20 transition-all">
+                <GlassCard key={session.id || session.date} className="p-4 flex items-center justify-between border-white/5 group hover:border-primary/20 transition-all">
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
                       <Calendar className="w-5 h-5 text-muted-foreground" />
@@ -180,8 +181,12 @@ export default function ProgressPage() {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      className="h-8 w-8 rounded-full bg-white/0 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all"
-                      onClick={() => deleteSession(session.id)}
+                      type="button"
+                      className="h-8 w-8 rounded-full bg-white/5 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        deleteSession(session.id);
+                      }}
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>

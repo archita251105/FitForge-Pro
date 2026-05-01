@@ -1,16 +1,10 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, Settings, BarChart3,
@@ -36,22 +30,34 @@ interface WorkoutSession {
 export default function Dashboard() {
   const { toast } = useToast();
   const [profile, setProfile] = useState<any>(null);
-  const [waterIntake, setWaterIntake] = useState(1.2);
+  const [waterIntake, setWaterIntake] = useState(0);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userProfile");
-    if (saved) {
-      setProfile(JSON.parse(saved));
+    const savedProfile = localStorage.getItem("userProfile");
+    if (savedProfile) {
+      setProfile(JSON.parse(savedProfile));
     }
 
     const savedSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
     setSessions(savedSessions);
+
+    const savedWater = localStorage.getItem("fitforge_water");
+    if (savedWater) {
+      setWaterIntake(parseFloat(savedWater));
+    }
   }, []);
+
+  const updateWater = (amount: number) => {
+    const newAmount = Math.max(0, waterIntake + amount);
+    setWaterIntake(newAmount);
+    localStorage.setItem("fitforge_water", newAmount.toString());
+  };
 
   const resetData = () => {
     if (confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
       localStorage.removeItem("fitforge_sessions");
+      localStorage.removeItem("fitforge_water");
       setSessions([]);
       setWaterIntake(0);
       toast({
@@ -96,9 +102,9 @@ export default function Dashboard() {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive"
+            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive transition-colors"
             onClick={resetData}
-            title="Reset Daily Stats"
+            title="Reset All Data"
           >
             <Trash2 className="w-5 h-5" />
           </Button>
@@ -176,7 +182,7 @@ export default function Dashboard() {
                 <Target className="text-accent w-6 h-6" />
               </div>
               <div>
-                <p className="font-bold text-lg">{profile.finalGoal}</p>
+                <p className="font-bold text-lg">{profile.finalGoal || 'Performance'}</p>
                 <p className="text-xs text-muted-foreground">Personal goal set</p>
               </div>
             </div>
@@ -222,7 +228,7 @@ export default function Dashboard() {
            <GlassCard className="p-4 relative overflow-hidden">
               <div className="flex justify-between items-start mb-4">
                 <div className="p-2 bg-blue-500/20 rounded-xl"><Droplets className="text-blue-400 w-5 h-5" /></div>
-                <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full bg-white/5" onClick={() => setWaterIntake(prev => prev + 0.25)}>
+                <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full bg-white/5" onClick={() => updateWater(0.25)}>
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>
