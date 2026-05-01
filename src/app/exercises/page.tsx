@@ -139,8 +139,9 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             <Image 
               src={exercise.imageUrl} 
               alt={exercise.name} 
-              fill 
-              className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
+              width={800}
+              height={600}
+              className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
               onError={() => setImageError(true)}
               data-ai-hint={exercise.imageHint}
             />
@@ -151,6 +152,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             <div className="p-4 bg-primary/20 rounded-full border border-primary/30">
               <Dumbbell className="w-8 h-8 text-primary opacity-50" />
             </div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{exercise.name}</p>
           </div>
         )}
         

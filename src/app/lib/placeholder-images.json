@@ -2,76 +2,76 @@
 {
   "placeholderImages": [
     {
-      "id": "hero",
-      "description": "Premium gym interior with neon lighting",
-      "imageUrl": "https://picsum.photos/seed/fit1/1200/800",
-      "imageHint": "gym neon"
-    },
-    {
       "id": "squat",
-      "description": "Man performing barbell squat",
-      "imageUrl": "https://picsum.photos/seed/squat/600/400",
+      "description": "Barbell Squat workout",
+      "imageUrl": "https://picsum.photos/seed/squat1/800/600",
       "imageHint": "squat workout"
     },
     {
-      "id": "bench",
-      "description": "Woman performing bench press",
-      "imageUrl": "https://picsum.photos/seed/bench/600/400",
-      "imageHint": "bench press"
+      "id": "leg-press",
+      "description": "Leg press machine",
+      "imageUrl": "https://picsum.photos/seed/legp1/800/600",
+      "imageHint": "leg press"
     },
     {
       "id": "deadlift",
-      "description": "Athlete performing deadlift",
-      "imageUrl": "https://picsum.photos/seed/deadlift/600/400",
+      "description": "Deadlift exercise",
+      "imageUrl": "https://picsum.photos/seed/dead1/800/600",
       "imageHint": "deadlift gym"
     },
     {
-      "id": "press",
-      "description": "Shoulder press exercise",
-      "imageUrl": "https://picsum.photos/seed/shoulderpress/600/400",
-      "imageHint": "shoulder press"
+      "id": "bench-press",
+      "description": "Bench press workout",
+      "imageUrl": "https://picsum.photos/seed/bench1/800/600",
+      "imageHint": "bench press"
     },
     {
-      "id": "curl",
-      "description": "Bicep curl with dumbbells",
-      "imageUrl": "https://picsum.photos/seed/bicepcurl/600/400",
-      "imageHint": "bicep curl"
+      "id": "pull-up",
+      "description": "Pull up bar",
+      "imageUrl": "https://picsum.photos/seed/pull1/800/600",
+      "imageHint": "pull up"
     },
     {
-      "id": "row",
-      "description": "Back rowing exercise",
-      "imageUrl": "https://picsum.photos/seed/backrow/600/400",
-      "imageHint": "back rowing"
-    },
-    {
-      "id": "pulldown",
+      "id": "lat-pulldown",
       "description": "Lat pulldown machine",
-      "imageUrl": "https://picsum.photos/seed/latpull/600/400",
+      "imageUrl": "https://picsum.photos/seed/latp1/800/600",
       "imageHint": "lat pulldown"
     },
     {
-      "id": "fly",
-      "description": "Chest fly exercise",
-      "imageUrl": "https://picsum.photos/seed/chestfly/600/400",
-      "imageHint": "chest fly"
+      "id": "bicep-curl",
+      "description": "Dumbbell bicep curl",
+      "imageUrl": "https://picsum.photos/seed/curl1/800/600",
+      "imageHint": "bicep curl"
     },
     {
-      "id": "tricep",
-      "description": "Tricep pushdown with rope",
-      "imageUrl": "https://picsum.photos/seed/tricep/600/400",
-      "imageHint": "tricep pushdown"
+      "id": "triceps-pushdown",
+      "description": "Triceps rope pushdown",
+      "imageUrl": "https://picsum.photos/seed/tri1/800/600",
+      "imageHint": "triceps pushdown"
     },
     {
-      "id": "extension",
-      "description": "Leg extension machine",
-      "imageUrl": "https://picsum.photos/seed/legext/600/400",
-      "imageHint": "leg extension"
+      "id": "shoulder-press",
+      "description": "Overhead shoulder press",
+      "imageUrl": "https://picsum.photos/seed/sho1/800/600",
+      "imageHint": "shoulder press"
     },
     {
-      "id": "yoga",
-      "description": "Peaceful yoga session in dark room",
-      "imageUrl": "https://picsum.photos/seed/yoga/600/400",
-      "imageHint": "yoga stretch"
+      "id": "lateral-raise",
+      "description": "Dumbbell lateral raise",
+      "imageUrl": "https://picsum.photos/seed/latr1/800/600",
+      "imageHint": "lateral raise"
+    },
+    {
+      "id": "row",
+      "description": "Barbell or cable row",
+      "imageUrl": "https://picsum.photos/seed/row1/800/600",
+      "imageHint": "rowing exercise"
+    },
+    {
+      "id": "dips",
+      "description": "Chest or tricep dips",
+      "imageUrl": "https://picsum.photos/seed/dip1/800/600",
+      "imageHint": "dips gym"
     }
   ]
 }
