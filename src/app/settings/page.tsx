@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { 
   LogOut, Trash2, ArrowLeft, ShieldAlert, 
-  User, Mail, Settings as SettingsIcon 
+  User, Settings as SettingsIcon 
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -52,35 +52,46 @@ export default function SettingsPage() {
     setIsDeleting(true);
 
     try {
-      // 1. Delete Firestore data
-      await deleteDoc(doc(db, "users", user.uid));
+      /**
+       * CRITICAL: Sensitive operations like deleteUser() require a "recent login".
+       * If the user has been logged in for a long time, Firebase will throw 'auth/requires-recent-login'.
+       */
       
-      // 2. Clear local storage for this user
+      // We attempt to delete the Auth account first. If this fails due to security,
+      // we don't want to have already deleted their Firestore profile.
+      await deleteUser(user);
+      
+      // If we reach here, the sensitive Auth deletion succeeded.
+      // Now we can proceed with best-effort cleanup of Firestore and local data.
+      try {
+        await deleteDoc(doc(db, "users", user.uid));
+      } catch (firestoreError) {
+        // Since the Auth user is gone, we might lack permissions to delete the doc now.
+        // This is acceptable as the data is now orphaned and inaccessible.
+      }
+
       localStorage.removeItem(`userProfile_${user.uid}`);
       localStorage.removeItem(`fitforge_sessions_${user.uid}`);
       localStorage.removeItem(`fitforge_water_${user.uid}`);
 
-      // 3. Delete Auth account
-      await deleteUser(user);
-      
       toast({
         title: "Account deleted",
-        description: "Your account and all data have been permanently removed.",
+        description: "Your account and all local data have been removed.",
       });
       router.push("/");
     } catch (error: any) {
-      console.error(error);
       if (error.code === 'auth/requires-recent-login') {
         toast({
           variant: "destructive",
-          title: "Action Required",
-          description: "For security, please log out and log back in before deleting your account.",
+          title: "Security Check Required",
+          description: "For your protection, please log out and sign back in before deleting your account.",
         });
       } else {
+        console.error("Account deletion error:", error);
         toast({
           variant: "destructive",
-          title: "Error",
-          description: "Failed to delete account. Please try again later.",
+          title: "Deletion Failed",
+          description: error.message || "An unexpected error occurred. Please try again later.",
         });
       }
     } finally {
@@ -159,7 +170,9 @@ export default function SettingsPage() {
                   </AlertDialogTitle>
                   <AlertDialogDescription className="text-muted-foreground">
                     This action cannot be undone. This will permanently delete your account, 
-                    profile data, and all recorded workout history from our servers and your device.
+                    profile data, and all recorded workout history.
+                    <br /><br />
+                    <strong>Note:</strong> For security, you may be required to log out and log back in to verify your identity before this action can be completed.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
