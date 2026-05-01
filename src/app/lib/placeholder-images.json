@@ -3,80 +3,80 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "Athletic person training in a premium dark gym environment",
-      "imageUrl": "https://picsum.photos/seed/fithero1/1200/800",
+      "description": "Professional athlete performing a high-intensity workout in a modern dark-themed gym",
+      "imageUrl": "https://picsum.photos/seed/forgehero99/1200/800",
       "imageHint": "gym training"
     },
     {
       "id": "squat",
       "description": "Barbell Squat workout",
-      "imageUrl": "https://picsum.photos/seed/squat1/800/600",
+      "imageUrl": "https://picsum.photos/seed/squat99/800/600",
       "imageHint": "squat workout"
     },
     {
       "id": "leg-press",
       "description": "Leg press machine",
-      "imageUrl": "https://picsum.photos/seed/legp1/800/600",
+      "imageUrl": "https://picsum.photos/seed/legpress99/800/600",
       "imageHint": "leg press"
     },
     {
       "id": "deadlift",
       "description": "Deadlift exercise",
-      "imageUrl": "https://picsum.photos/seed/dead1/800/600",
+      "imageUrl": "https://picsum.photos/seed/deadlift99/800/600",
       "imageHint": "deadlift gym"
     },
     {
       "id": "bench-press",
       "description": "Bench press workout",
-      "imageUrl": "https://picsum.photos/seed/bench1/800/600",
+      "imageUrl": "https://picsum.photos/seed/bench99/800/600",
       "imageHint": "bench press"
     },
     {
       "id": "pull-up",
       "description": "Pull up bar",
-      "imageUrl": "https://picsum.photos/seed/pull1/800/600",
+      "imageUrl": "https://picsum.photos/seed/pullup99/800/600",
       "imageHint": "pull up"
     },
     {
       "id": "lat-pulldown",
       "description": "Lat pulldown machine",
-      "imageUrl": "https://picsum.photos/seed/latp1/800/600",
+      "imageUrl": "https://picsum.photos/seed/latpull99/800/600",
       "imageHint": "lat pulldown"
     },
     {
       "id": "bicep-curl",
       "description": "Dumbbell bicep curl",
-      "imageUrl": "https://picsum.photos/seed/curl1/800/600",
+      "imageUrl": "https://picsum.photos/seed/curl99/800/600",
       "imageHint": "bicep curl"
     },
     {
       "id": "triceps-pushdown",
       "description": "Triceps rope pushdown",
-      "imageUrl": "https://picsum.photos/seed/tri1/800/600",
+      "imageUrl": "https://picsum.photos/seed/tricep99/800/600",
       "imageHint": "triceps pushdown"
     },
     {
       "id": "shoulder-press",
       "description": "Overhead shoulder press",
-      "imageUrl": "https://picsum.photos/seed/sho1/800/600",
+      "imageUrl": "https://picsum.photos/seed/shoulder99/800/600",
       "imageHint": "shoulder press"
     },
     {
       "id": "lateral-raise",
       "description": "Dumbbell lateral raise",
-      "imageUrl": "https://picsum.photos/seed/latr1/800/600",
+      "imageUrl": "https://picsum.photos/seed/lateral99/800/600",
       "imageHint": "lateral raise"
     },
     {
       "id": "row",
       "description": "Barbell or cable row",
-      "imageUrl": "https://picsum.photos/seed/row1/800/600",
+      "imageUrl": "https://picsum.photos/seed/row99/800/600",
       "imageHint": "rowing exercise"
     },
     {
       "id": "dips",
       "description": "Chest or tricep dips",
-      "imageUrl": "https://picsum.photos/seed/dip1/800/600",
+      "imageUrl": "https://picsum.photos/seed/dips99/800/600",
       "imageHint": "dips gym"
     }
   ]

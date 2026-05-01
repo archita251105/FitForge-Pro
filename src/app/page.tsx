@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export default function LandingPage() {
               alt={heroImage.description}
               fill
               className="object-cover opacity-80"
+              data-ai-hint={heroImage.imageHint}
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
