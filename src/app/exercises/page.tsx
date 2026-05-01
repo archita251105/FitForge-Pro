@@ -1,95 +1,115 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronRight, Info, Filter } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { EXERCISES, type Exercise } from "@/lib/exercises";
 
-const categories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
-
-const exercises = [
-  { id: 1, name: "Barbell Squat", category: "Legs", part: "Quads", difficulty: "Advanced", image: "https://picsum.photos/seed/squat/300/200" },
-  { id: 2, name: "Bench Press", category: "Chest", part: "Middle", difficulty: "Intermediate", image: "https://picsum.photos/seed/bench/300/200" },
-  { id: 3, name: "Overhead Press", category: "Shoulders", part: "Front", difficulty: "Intermediate", image: "https://picsum.photos/seed/press/300/200" },
-  { id: 4, name: "Pull-Ups", category: "Back", part: "Lats", difficulty: "Advanced", image: "https://picsum.photos/seed/pullup/300/200" },
-  { id: 5, name: "Hammer Curl", category: "Biceps", part: "Brachialis", difficulty: "Beginner", image: "https://picsum.photos/seed/curl/300/200" },
-  { id: 6, name: "Dips", category: "Chest", part: "Lower", difficulty: "Advanced", image: "https://picsum.photos/seed/dips/300/200" },
-  { id: 7, name: "Deadlift", category: "Back", part: "Lower", difficulty: "Advanced", image: "https://picsum.photos/seed/deadlift/300/200" },
-  { id: 8, name: "Leg Press", category: "Legs", part: "Quads", difficulty: "Intermediate", image: "https://picsum.photos/seed/legpress/300/200" },
-];
+const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
 export default function ExerciseLibrary() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
 
-  const filtered = exercises.filter(ex => 
-    (activeCategory === "All" || ex.category === activeCategory) &&
-    ex.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredExercises = useMemo(() => {
+    return EXERCISES.filter(ex => 
+      (activeCategory === "All" || ex.category === activeCategory) &&
+      ex.name.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [activeCategory, search]);
+
+  const subsections = useMemo(() => {
+    if (activeCategory === "All") return [];
+    const subs = new Set(EXERCISES.filter(ex => ex.category === activeCategory).map(ex => ex.subsection));
+    return Array.from(subs);
+  }, [activeCategory]);
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="pt-8 px-6 mb-8">
-        <h1 className="text-3xl font-bold mb-4 font-headline">Exercise Library</h1>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search exercises..." 
-            className="pl-10 bg-white/5 border-white/10 rounded-xl"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-white/5 pt-8 pb-4">
+        <div className="px-6 mb-4">
+          <h1 className="text-3xl font-bold font-headline mb-4">Exercise Library</h1>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search by name..." 
+              className="pl-10 bg-white/5 border-white/10 rounded-xl focus:ring-primary"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Categories Scroller */}
+        <div className="px-6 no-scrollbar flex gap-2 overflow-x-auto pb-2">
+          {mainCategories.map((cat) => (
+            <Button 
+              key={cat}
+              variant={activeCategory === cat ? "default" : "outline"}
+              size="sm"
+              className={`rounded-full px-5 h-9 shrink-0 transition-all ${
+                activeCategory === cat ? "shadow-lg shadow-primary/20" : "border-white/10 bg-white/5"
+              }`}
+              onClick={() => setActiveCategory(cat)}
+            >
+              {cat}
+            </Button>
+          ))}
         </div>
       </div>
 
-      <div className="px-6 mb-8 overflow-x-auto no-scrollbar flex gap-2">
-        {categories.map((cat) => (
-          <Button 
-            key={cat}
-            variant={activeCategory === cat ? "default" : "outline"}
-            className={`rounded-full px-6 transition-all ${activeCategory === cat ? "shadow-lg shadow-primary/20" : "border-white/10 bg-white/5"}`}
-            onClick={() => setActiveCategory(cat)}
-          >
-            {cat}
-          </Button>
-        ))}
+      <div className="px-6 py-6">
+        {activeCategory !== "All" && subsections.length > 0 && (
+          <div className="mb-6 space-y-8">
+            {subsections.map(sub => (
+              <div key={sub} className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-1 bg-primary rounded-full" />
+                  <h2 className="text-lg font-bold tracking-tight">{sub}</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredExercises
+                    .filter(ex => ex.subsection === sub)
+                    .map(ex => <ExerciseCard key={ex.id} exercise={ex} />)
+                  }
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {(activeCategory === "All" || subsections.length === 0) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredExercises.length > 0 ? (
+              filteredExercises.map((ex) => (
+                <ExerciseCard key={ex.id} exercise={ex} />
+              ))
+            ) : (
+              <div className="col-span-full py-20 text-center space-y-4">
+                <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto">
+                  <FilterX className="text-muted-foreground w-8 h-8" />
+                </div>
+                <p className="text-muted-foreground">No exercises found matching your search.</p>
+                <Button variant="ghost" className="text-primary" onClick={() => {setSearch(""); setActiveCategory("All")}}>
+                  Clear filters
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="px-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((ex) => (
-          <GlassCard key={ex.id} className="p-0 overflow-hidden group">
-            <div className="relative h-40 w-full overflow-hidden">
-              <Image 
-                src={ex.image} 
-                alt={ex.name} 
-                fill 
-                className="object-cover group-hover:scale-110 transition-transform duration-500 opacity-80" 
-              />
-              <div className="absolute top-3 left-3 bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border border-white/10">
-                {ex.difficulty}
-              </div>
-            </div>
-            <div className="p-4 flex justify-between items-center">
-              <div>
-                <h3 className="font-bold text-lg">{ex.name}</h3>
-                <p className="text-xs text-muted-foreground">{ex.category} • {ex.part}</p>
-              </div>
-              <Button size="icon" variant="ghost" className="rounded-full bg-white/5 hover:bg-primary/20 hover:text-primary transition-all">
-                <Info className="w-5 h-5" />
-              </Button>
-            </div>
-          </GlassCard>
-        ))}
-      </div>
-
-      {/* Navigation same as dashboard for consistency */}
+      {/* Navigation */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
         <div className="flex justify-between items-center max-w-lg mx-auto">
           <Link href="/dashboard" className="flex flex-col items-center gap-1 text-muted-foreground">
-            <BarChart3 className="w-6 h-6" />
+            <Activity className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Home</span>
           </Link>
           <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground">
@@ -107,5 +127,41 @@ export default function ExerciseLibrary() {
         </div>
       </nav>
     </div>
+  );
+}
+
+function ExerciseCard({ exercise }: { exercise: Exercise }) {
+  return (
+    <GlassCard className="p-0 overflow-hidden group border-white/5 hover:border-primary/30 transition-all duration-500">
+      <div className="relative h-44 w-full overflow-hidden">
+        <Image 
+          src={`https://picsum.photos/seed/${exercise.seed}/600/400`} 
+          alt={exercise.name} 
+          fill 
+          className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-70 group-hover:opacity-100" 
+          data-ai-hint={exercise.imageHint}
+        />
+        <div className="absolute top-3 left-3 flex gap-2">
+          <Badge variant="secondary" className="bg-black/60 backdrop-blur-md border-white/10 text-[10px] font-bold uppercase tracking-wider">
+            {exercise.difficulty}
+          </Badge>
+          <Badge variant="outline" className="bg-primary/20 backdrop-blur-md border-primary/30 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+            {exercise.subsection}
+          </Badge>
+        </div>
+      </div>
+      <div className="p-5 flex justify-between items-center bg-gradient-to-t from-card/80 to-transparent">
+        <div>
+          <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{exercise.name}</h3>
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+            {exercise.category}
+          </p>
+        </div>
+        <Button size="icon" variant="ghost" className="rounded-full bg-white/5 hover:bg-primary/20 hover:text-primary transition-all">
+          <Info className="w-5 h-5" />
+        </Button>
+      </div>
+    </GlassCard>
   );
 }
