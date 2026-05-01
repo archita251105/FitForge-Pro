@@ -12,6 +12,7 @@ import {
   Dumbbell, Play, Pause, RotateCcw, Footprints, Flame
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/firebase";
 
 interface Exercise {
   name: string;
@@ -27,6 +28,7 @@ interface Routine {
 
 export default function WorkoutSessionPage() {
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -40,6 +42,11 @@ export default function WorkoutSessionPage() {
   const [totalPlannedSets, setTotalPlannedSets] = useState(0);
 
   useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+      return;
+    }
+
     const data = localStorage.getItem("activeSession");
     if (!data) {
       router.push("/workout");
@@ -62,7 +69,7 @@ export default function WorkoutSessionPage() {
       const setCount = setMatch ? parseInt(setMatch[0]) : 3;
       setCompletedSets(new Array(setCount).fill(false));
     }
-  }, [router]);
+  }, [router, user, isUserLoading]);
 
   useEffect(() => {
     let interval: any = null;
@@ -118,7 +125,7 @@ export default function WorkoutSessionPage() {
   };
 
   const handleFinish = () => {
-    if (!routine || !allSetsDone) return;
+    if (!routine || !allSetsDone || !user) return;
 
     // Calculate metrics
     const durationMinutes = Math.floor(seconds / 60);
@@ -126,11 +133,11 @@ export default function WorkoutSessionPage() {
     const steps = parseInt(gymSteps) || 0;
     const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
 
-    // Generate a unique ID with fallback if crypto.randomUUID is not available
-    const sessionId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `session-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const sessionId = `session-${Date.now()}`;
 
     const sessionData = {
       id: sessionId,
+      userId: user.uid,
       date: new Date().toISOString(),
       name: routine.focus,
       completedSets: totalCompletedSets,
@@ -142,9 +149,10 @@ export default function WorkoutSessionPage() {
       status: "completed"
     };
 
-    // Save to localStorage
-    const existingSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
-    localStorage.setItem("fitforge_sessions", JSON.stringify([sessionData, ...existingSessions]));
+    // Save to user-scoped localStorage
+    const storageKey = `fitforge_sessions_${user.uid}`;
+    const existingSessions = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    localStorage.setItem(storageKey, JSON.stringify([sessionData, ...existingSessions]));
     
     localStorage.removeItem("activeSession");
     
@@ -156,7 +164,7 @@ export default function WorkoutSessionPage() {
     router.push("/dashboard");
   };
 
-  if (!routine || !currentExercise) return null;
+  if (isUserLoading || !user || !routine || !currentExercise) return null;
 
   const isLastExercise = currentIndex === routine.exercises.length - 1;
 

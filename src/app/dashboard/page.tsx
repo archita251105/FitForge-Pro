@@ -7,11 +7,14 @@ import { Progress } from "@/components/ui/progress";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
-  Dumbbell, Target, Plus, Trash2
+  Dumbbell, Target, Plus, Trash2, LogOut
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
 import { useToast } from "@/hooks/use-toast";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 interface WorkoutSession {
   id: string;
@@ -28,35 +31,67 @@ interface WorkoutSession {
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  
   const [profile, setProfile] = useState<any>(null);
   const [waterIntake, setWaterIntake] = useState(0);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
-    const savedProfile = localStorage.getItem("userProfile");
-    if (savedProfile) {
-      setProfile(JSON.parse(savedProfile));
+    if (!isUserLoading && !user) {
+      router.push("/login");
+      return;
     }
 
-    const savedSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
-    setSessions(savedSessions);
+    if (user) {
+      const savedProfile = localStorage.getItem(`userProfile_${user.uid}`);
+      if (savedProfile) {
+        setProfile(JSON.parse(savedProfile));
+      } else {
+        // Fallback or redirect to onboarding if no profile found
+        const legacyProfile = localStorage.getItem("userProfile");
+        if (legacyProfile) {
+          setProfile(JSON.parse(legacyProfile));
+        }
+      }
 
-    const savedWater = localStorage.getItem("fitforge_water");
-    if (savedWater) {
-      setWaterIntake(parseFloat(savedWater));
+      const savedSessions = JSON.parse(localStorage.getItem(`fitforge_sessions_${user.uid}`) || "[]");
+      setSessions(savedSessions);
+
+      const savedWater = localStorage.getItem(`fitforge_water_${user.uid}`);
+      if (savedWater) {
+        setWaterIntake(parseFloat(savedWater));
+      }
     }
-  }, []);
+  }, [user, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/");
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout Error",
+        description: "Failed to sign out. Please try again.",
+      });
+    }
+  };
 
   const updateWater = (amount: number) => {
+    if (!user) return;
     const newAmount = Math.max(0, waterIntake + amount);
     setWaterIntake(newAmount);
-    localStorage.setItem("fitforge_water", newAmount.toString());
+    localStorage.setItem(`fitforge_water_${user.uid}`, newAmount.toString());
   };
 
   const resetData = () => {
+    if (!user) return;
     if (window.confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
-      localStorage.removeItem("fitforge_sessions");
-      localStorage.removeItem("fitforge_water");
+      localStorage.removeItem(`fitforge_sessions_${user.uid}`);
+      localStorage.removeItem(`fitforge_water_${user.uid}`);
       setSessions([]);
       setWaterIntake(0);
       toast({
@@ -66,7 +101,13 @@ export default function Dashboard() {
     }
   };
 
-  if (!profile) return null;
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Zap className="w-8 h-8 text-primary animate-pulse" />
+      </div>
+    );
+  }
 
   // Compute Today's Stats
   const today = new Date().toDateString();
@@ -94,10 +135,19 @@ export default function Dashboard() {
         <div>
           <p className="text-sm text-muted-foreground">Welcome back,</p>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            {profile.name} <span className="text-xl">👋</span>
+            {user.displayName || "Athlete"} <span className="text-xl">👋</span>
           </h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive transition-colors"
+            onClick={handleLogout}
+            title="Logout"
+          >
+            <LogOut className="w-5 h-5" />
+          </Button>
           <Button 
             variant="ghost" 
             size="icon" 
@@ -181,7 +231,7 @@ export default function Dashboard() {
                 <Target className="text-accent w-6 h-6" />
               </div>
               <div>
-                <p className="font-bold text-lg">{profile.finalGoal || 'Performance'}</p>
+                <p className="font-bold text-lg">{profile?.finalGoal || 'Performance'}</p>
                 <p className="text-xs text-muted-foreground">Personal goal set</p>
               </div>
             </div>

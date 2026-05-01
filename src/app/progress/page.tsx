@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,11 +9,13 @@ import {
   Trash2, AlertTriangle
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { 
   Bar, BarChart, 
   ResponsiveContainer
 } from "recharts";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/firebase";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +29,7 @@ import {
 
 interface WorkoutSession {
   id: string;
+  userId: string;
   date: string;
   name: string;
   completedSets: number;
@@ -40,47 +42,39 @@ interface WorkoutSession {
 }
 
 export default function ProgressPage() {
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
-  const [profile, setProfile] = useState<any>(null);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [sessionToDelete, setSessionToDelete] = useState<WorkoutSession | null>(null);
 
   useEffect(() => {
-    const savedProfile = localStorage.getItem("userProfile");
-    if (savedProfile) {
-      setProfile(JSON.parse(savedProfile));
+    if (!isUserLoading && !user) {
+      router.push("/login");
+      return;
     }
 
-    const loadSessions = () => {
-      const savedSessionsData = localStorage.getItem("fitforge_sessions");
+    if (user) {
+      const storageKey = `fitforge_sessions_${user.uid}`;
+      const savedSessionsData = localStorage.getItem(storageKey);
       if (savedSessionsData) {
         try {
           setSessions(JSON.parse(savedSessionsData));
         } catch (e) {
-          console.error("Failed to parse sessions", e);
           setSessions([]);
         }
       }
-    };
-
-    loadSessions();
-    // Listen for storage changes in other tabs/windows
-    window.addEventListener('storage', loadSessions);
-    return () => window.removeEventListener('storage', loadSessions);
-  }, []);
+    }
+  }, [user, isUserLoading, router]);
 
   const confirmDelete = () => {
-    if (!sessionToDelete) return;
+    if (!sessionToDelete || !user) return;
 
-    const updated = sessions.filter(s => {
-      // Primary match by ID
-      if (s.id && sessionToDelete.id) return s.id !== sessionToDelete.id;
-      // Fallback match by exact date timestamp
-      return s.date !== sessionToDelete.date;
-    });
+    const storageKey = `fitforge_sessions_${user.uid}`;
+    const updated = sessions.filter(s => s.id !== sessionToDelete.id);
     
     setSessions(updated);
-    localStorage.setItem("fitforge_sessions", JSON.stringify(updated));
+    localStorage.setItem(storageKey, JSON.stringify(updated));
     setSessionToDelete(null);
 
     toast({
@@ -88,6 +82,8 @@ export default function ProgressPage() {
       description: "The workout record has been removed from your history.",
     });
   };
+
+  if (isUserLoading || !user) return null;
 
   // Compute Session Stats
   const totalWorkouts = sessions.length;

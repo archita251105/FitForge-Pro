@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,11 +9,16 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap } from "lucide-react";
+import { useUser, useFirestore } from "@/firebase";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 type OnboardingStep = "profile" | "metrics" | "assessment" | "goal";
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
+  
   const [step, setStep] = useState<OnboardingStep>("profile");
   const [loading, setLoading] = useState(false);
   
@@ -29,6 +34,16 @@ export default function OnboardingPage() {
     rationale: "",
     finalGoal: "",
   });
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+      return;
+    }
+    if (user) {
+      setFormData(prev => ({ ...prev, name: user.displayName || "" }));
+    }
+  }, [user, isUserLoading, router]);
 
   const updateFormData = (data: Partial<typeof formData>) => {
     setFormData((prev) => ({ ...prev, ...data }));
@@ -67,13 +82,43 @@ export default function OnboardingPage() {
     }, 800);
   };
 
-  const handleFinish = () => {
-    localStorage.setItem("userProfile", JSON.stringify({
-      ...formData,
-      bmi: calculateBMI(),
-    }));
-    router.push("/dashboard");
+  const handleFinish = async () => {
+    if (!user) return;
+    setLoading(true);
+    
+    try {
+      const bmi = calculateBMI();
+      const profileData = {
+        ...formData,
+        bmi,
+        updatedAt: serverTimestamp(),
+      };
+
+      // Update Firestore profile
+      const userRef = doc(db, "users", user.uid);
+      await updateDoc(userRef, {
+        age: Number(formData.age),
+        gender: formData.gender,
+        heightCm: Number(formData.height),
+        currentWeightKg: Number(formData.weight),
+        activityLevel: formData.activityLevel,
+        experienceLevel: formData.experienceLevel,
+        fitnessGoal: formData.finalGoal,
+        updatedAt: serverTimestamp(),
+      });
+
+      // Maintain local storage compatibility for current offline UI
+      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(profileData));
+      
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Failed to save profile:", error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (isUserLoading || !user) return null;
 
   return (
     <div className="min-h-screen bg-background flex flex-col p-6 items-center justify-center relative overflow-hidden">
@@ -100,7 +145,7 @@ export default function OnboardingPage() {
             </div>
             <GlassCard className="space-y-4">
               <div className="space-y-2">
-                <Label>What's your name?</Label>
+                <Label>Confirm your name</Label>
                 <Input 
                   placeholder="Full Name" 
                   value={formData.name} 
@@ -290,8 +335,9 @@ export default function OnboardingPage() {
               <Button 
                 className="w-full rounded-full py-6 h-auto text-lg font-bold" 
                 onClick={handleFinish}
+                disabled={loading}
               >
-                Complete Setup <Check className="ml-2 w-5 h-5" />
+                {loading ? "Saving Profile..." : "Complete Setup"} <Check className="ml-2 w-5 h-5" />
               </Button>
             </GlassCard>
           </div>

@@ -1,8 +1,7 @@
-
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Activity, Zap, Shield } from "lucide-react";
+import { ArrowRight, Activity, Zap, Shield, User } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
@@ -23,11 +22,18 @@ export default function LandingPage() {
           <Link href="#features" className="hover:text-white transition-colors">Features</Link>
           <Link href="#how-it-works" className="hover:text-white transition-colors">How it Works</Link>
         </div>
-        <Link href="/onboarding">
-          <Button className="rounded-full px-6 font-semibold shadow-lg shadow-primary/20">
-            Get Started
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/login">
+            <Button variant="ghost" className="text-sm font-semibold text-muted-foreground hover:text-white">
+              Login
+            </Button>
+          </Link>
+          <Link href="/signup">
+            <Button className="rounded-full px-6 font-semibold shadow-lg shadow-primary/20">
+              Get Started
+            </Button>
+          </Link>
+        </div>
       </header>
 
       <section className="relative pt-32 pb-20 px-6 flex flex-col items-center text-center">
@@ -47,7 +53,7 @@ export default function LandingPage() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 mb-16 animate-in fade-in duration-1000 delay-500">
-          <Link href="/onboarding">
+          <Link href="/signup">
             <Button size="lg" className="rounded-full px-8 py-7 text-lg h-auto shadow-xl shadow-primary/30">
               Start Free Assessment <ArrowRight className="ml-2 w-5 h-5" />
             </Button>

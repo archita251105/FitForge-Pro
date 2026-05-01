@@ -9,6 +9,7 @@ import {
   CheckCircle2, Clock, Zap, ArrowLeft, BarChart3, Activity
 } from "lucide-react";
 import Link from "next/link";
+import { useUser } from "@/firebase";
 
 interface Exercise {
   name: string;
@@ -46,28 +47,32 @@ const STATIC_PLANS: Record<string, DailyPlan[]> = {
 
 export default function WorkoutPlanPage() {
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<DailyPlan[] | null>(null);
   const [selectedDay, setSelectedDay] = useState("Monday");
 
   useEffect(() => {
-    const profileStr = localStorage.getItem("userProfile");
-    if (!profileStr) {
-      setLoading(false);
+    if (!isUserLoading && !user) {
+      router.push("/login");
       return;
     }
-    
-    const profile = JSON.parse(profileStr);
-    const goal = profile.finalGoal || "Muscle Gain";
-    
-    // Select the plan based on the goal
-    const result = STATIC_PLANS[goal as keyof typeof STATIC_PLANS] || STATIC_PLANS["Muscle Gain"];
-    
-    setTimeout(() => {
+
+    if (user) {
+      const profileStr = localStorage.getItem(`userProfile_${user.uid}`);
+      let goal = "Muscle Gain";
+      
+      if (profileStr) {
+        const profile = JSON.parse(profileStr);
+        goal = profile.finalGoal || goal;
+      }
+      
+      const result = STATIC_PLANS[goal as keyof typeof STATIC_PLANS] || STATIC_PLANS["Muscle Gain"];
+      
       setPlan(result);
       setLoading(false);
-    }, 500);
-  }, []);
+    }
+  }, [user, isUserLoading, router]);
 
   const currentRoutine = plan?.find(d => d.day === selectedDay);
 
@@ -77,6 +82,8 @@ export default function WorkoutPlanPage() {
       router.push("/workout/session");
     }
   };
+
+  if (isUserLoading || !user) return null;
 
   return (
     <div className="min-h-screen bg-background pb-24">
