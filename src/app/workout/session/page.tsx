@@ -111,7 +111,7 @@ export default function WorkoutSessionPage() {
   };
 
   const handleCancel = () => {
-    if (confirm("Cancel session? Your progress for this workout will not be saved.")) {
+    if (window.confirm("Cancel session? Your progress for this workout will not be saved.")) {
       localStorage.removeItem("activeSession");
       router.push("/workout");
     }
@@ -126,8 +126,11 @@ export default function WorkoutSessionPage() {
     const steps = parseInt(gymSteps) || 0;
     const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
 
+    // Generate a unique ID with fallback if crypto.randomUUID is not available
+    const sessionId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `session-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
     const sessionData = {
-      id: crypto.randomUUID(),
+      id: sessionId,
       date: new Date().toISOString(),
       name: routine.focus,
       completedSets: totalCompletedSets,

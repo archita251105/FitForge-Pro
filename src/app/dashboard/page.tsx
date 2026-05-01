@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
-  ChevronRight, Calendar, User, Settings, BarChart3,
+  ChevronRight, Calendar, User, BarChart3,
   Dumbbell, Target, Plus, Trash2
 } from "lucide-react";
 import Link from "next/link";
@@ -55,7 +54,7 @@ export default function Dashboard() {
   };
 
   const resetData = () => {
-    if (confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
+    if (window.confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
       localStorage.removeItem("fitforge_sessions");
       localStorage.removeItem("fitforge_water");
       setSessions([]);

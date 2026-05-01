@@ -1,21 +1,17 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { 
   ArrowLeft, BarChart3, Activity, Calendar, 
-  Dumbbell, TrendingUp, TrendingDown, 
-  Scale, Target, Trophy, Flame, Footprints, History,
-  Trash2, ChevronRight
+  Dumbbell, Trophy, Flame, Footprints, History,
+  Trash2
 } from "lucide-react";
 import Link from "next/link";
 import { 
-  Line, LineChart, Bar, BarChart, 
-  ResponsiveContainer, XAxis, YAxis, 
-  CartesianGrid, Tooltip 
+  Bar, BarChart, 
+  ResponsiveContainer
 } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 
@@ -45,13 +41,24 @@ export default function ProgressPage() {
 
     const savedSessionsData = localStorage.getItem("fitforge_sessions");
     if (savedSessionsData) {
-      setSessions(JSON.parse(savedSessionsData));
+      try {
+        setSessions(JSON.parse(savedSessionsData));
+      } catch (e) {
+        console.error("Failed to parse sessions", e);
+        setSessions([]);
+      }
     }
   }, []);
 
-  const deleteSession = (id: string) => {
-    if (confirm("Are you sure you want to delete this workout record? This cannot be undone.")) {
-      const updated = sessions.filter(s => s.id !== id);
+  const deleteSession = (id: string, date: string) => {
+    const isConfirmed = window.confirm("Are you sure you want to delete this workout record? This cannot be undone.");
+    if (isConfirmed) {
+      const updated = sessions.filter(s => {
+        // Match by ID if it exists, otherwise fallback to exact date match
+        if (s.id && id) return s.id !== id;
+        return s.date !== date;
+      });
+      
       setSessions(updated);
       localStorage.setItem("fitforge_sessions", JSON.stringify(updated));
       toast({
@@ -68,12 +75,6 @@ export default function ProgressPage() {
   const avgCompletion = totalWorkouts > 0 
     ? Math.round(sessions.reduce((acc, s) => acc + (s.completionPercentage || 0), 0) / totalWorkouts) 
     : 0;
-
-  const last7Days = sessions.filter(s => {
-    const date = new Date(s.date);
-    const now = new Date();
-    return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
-  });
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -160,8 +161,8 @@ export default function ProgressPage() {
           <h3 className="text-lg font-bold flex items-center gap-2"><History className="w-5 h-5 text-primary" /> Workout History</h3>
           <div className="space-y-3">
             {sessions.length > 0 ? (
-              sessions.map((session) => (
-                <GlassCard key={session.id || session.date} className="p-4 flex items-center justify-between border-white/5 group hover:border-primary/20 transition-all">
+              sessions.map((session, idx) => (
+                <GlassCard key={session.id || `${session.date}-${idx}`} className="p-4 flex items-center justify-between border-white/5 group hover:border-primary/20 transition-all">
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
                       <Calendar className="w-5 h-5 text-muted-foreground" />
@@ -178,18 +179,18 @@ export default function ProgressPage() {
                       <p className="text-sm font-black text-primary">{session.calories} kcal</p>
                       <p className="text-[10px] text-muted-foreground font-bold uppercase">{session.steps} steps</p>
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <button 
                       type="button"
-                      className="h-8 w-8 rounded-full bg-white/5 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all"
+                      className="h-9 w-9 rounded-full bg-white/5 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all flex items-center justify-center border border-white/5"
                       onClick={(e) => {
+                        e.stopPropagation();
                         e.preventDefault();
-                        deleteSession(session.id);
+                        deleteSession(session.id, session.date);
                       }}
+                      aria-label="Delete session"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </Button>
+                    </button>
                   </div>
                 </GlassCard>
               ))
