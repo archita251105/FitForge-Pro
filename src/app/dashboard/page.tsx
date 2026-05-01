@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
-  Dumbbell, Target, Plus, Trash2, LogOut
+  Dumbbell, Target, Plus, Trash2, LogOut, Scissors
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -101,6 +102,21 @@ export default function Dashboard() {
     }
   };
 
+  const getBodyFatCategory = (bf: number, gender: string) => {
+    if (!bf) return "N/A";
+    if (gender === "male") {
+      if (bf < 14) return "Lean";
+      if (bf <= 17) return "Fit";
+      if (bf <= 24) return "Average";
+      return "High Fat";
+    } else {
+      if (bf < 21) return "Lean";
+      if (bf <= 25) return "Fit";
+      if (bf <= 31) return "Average";
+      return "High Fat";
+    }
+  };
+
   if (isUserLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -182,6 +198,35 @@ export default function Dashboard() {
             </div>
             <p className="text-xl font-bold">{todayCalories}</p>
             <p className="text-[10px] text-muted-foreground">From workout activity</p>
+          </GlassCard>
+        </div>
+
+        {/* Body Metrics Summary */}
+        <div className="grid grid-cols-2 gap-4">
+          <GlassCard className="p-4 bg-primary/5 border-primary/10">
+            <div className="flex items-center gap-2 mb-2">
+              <Activity className="w-4 h-4 text-primary" />
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Your BMI</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-bold text-primary">{profile?.bmi || "N/A"}</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">
+                {profile?.bmi ? (profile.bmi < 18.5 ? "Underweight" : profile.bmi < 25 ? "Normal" : "Overweight") : ""}
+              </p>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="p-4 bg-accent/5 border-accent/10">
+            <div className="flex items-center gap-2 mb-2">
+              <Scissors className="w-4 h-4 text-accent" />
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Body Fat</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-xl font-bold text-accent">{profile?.bodyFatPercentage ? `${profile.bodyFatPercentage}%` : "N/A"}</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase">
+                {getBodyFatCategory(profile?.bodyFatPercentage, profile?.gender)}
+              </p>
+            </div>
           </GlassCard>
         </div>
 

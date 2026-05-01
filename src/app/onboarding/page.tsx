@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GlassCard } from "@/components/ui/glass-card";
-import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap } from "lucide-react";
+import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap, Scissors } from "lucide-react";
 import { useUser, useFirestore } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 
@@ -28,11 +29,15 @@ export default function OnboardingPage() {
     gender: "male",
     height: "",
     weight: "",
+    waist: "",
+    neck: "",
+    hip: "",
     activityLevel: "moderately_active",
     experienceLevel: "Beginner",
     suggestedGoal: "",
     rationale: "",
     finalGoal: "",
+    bodyFatPercentage: 0,
   });
 
   useEffect(() => {
@@ -56,26 +61,51 @@ export default function OnboardingPage() {
     return parseFloat((weightKg / (heightM * heightM)).toFixed(1));
   };
 
+  const calculateBodyFat = () => {
+    const h = Number(formData.height);
+    const w = Number(formData.waist);
+    const n = Number(formData.neck);
+    const hip = Number(formData.hip);
+
+    if (!h || !w || !n) return 0;
+
+    let bf = 0;
+    if (formData.gender === "male") {
+      // Male: 86.010 * log10(waist - neck) - 70.041 * log10(height) + 36.76
+      const diff = w - n;
+      if (diff <= 0) return 0;
+      bf = 86.010 * Math.log10(diff) - 70.041 * Math.log10(h) + 36.76;
+    } else {
+      // Female: 163.205 * log10(waist + hip - neck) - 97.684 * log10(height) - 78.387
+      const sum = w + hip - n;
+      if (sum <= 0) return 0;
+      bf = 163.205 * Math.log10(sum) - 97.684 * Math.log10(h) - 78.387;
+    }
+    return parseFloat(bf.toFixed(1));
+  };
+
   const runAssessment = () => {
     setLoading(true);
     // Simulate a brief calculation delay for UX
     setTimeout(() => {
       const bmi = calculateBMI();
+      const bodyFat = calculateBodyFat();
       let suggested = "Muscle Gain";
-      let rationale = "Your BMI is in the normal range. Focusing on building muscle will improve your metabolic health and body composition.";
+      let rationale = "Your metrics are in the normal range. Focusing on building muscle will improve your metabolic health and body composition.";
 
       if (bmi < 18.5) {
         suggested = "Weight Gain";
         rationale = "Your BMI indicates you are underweight. We recommend a focus on healthy weight gain through nutrition and strength training.";
       } else if (bmi >= 25) {
         suggested = "Fat Loss";
-        rationale = "Your BMI indicates you are in the overweight category. A focus on fat loss will help reach a healthier weight range.";
+        rationale = "Your metrics indicate you are in the overweight category. A focus on fat loss will help reach a healthier weight range.";
       }
 
       updateFormData({ 
         suggestedGoal: suggested, 
         rationale: rationale,
-        finalGoal: suggested
+        finalGoal: suggested,
+        bodyFatPercentage: bodyFat
       });
       setStep("assessment");
       setLoading(false);
@@ -88,9 +118,11 @@ export default function OnboardingPage() {
     
     try {
       const bmi = calculateBMI();
+      const bodyFat = calculateBodyFat();
       const profileData = {
         ...formData,
         bmi,
+        bodyFatPercentage: bodyFat,
         updatedAt: serverTimestamp(),
       };
 
@@ -101,9 +133,13 @@ export default function OnboardingPage() {
         gender: formData.gender,
         heightCm: Number(formData.height),
         currentWeightKg: Number(formData.weight),
+        waistCm: Number(formData.waist),
+        neckCm: Number(formData.neck),
+        hipCm: formData.gender === "female" ? Number(formData.hip) : 0,
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
+        bodyFatPercentage: bodyFat,
         updatedAt: serverTimestamp(),
       });
 
@@ -196,7 +232,7 @@ export default function OnboardingPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
             <div className="text-center">
               <h1 className="text-3xl font-bold mb-2">Physical Assessment</h1>
-              <p className="text-muted-foreground">We need your measurements for accuracy.</p>
+              <p className="text-muted-foreground">US Navy Body Fat calculation requires these measurements.</p>
             </div>
             <GlassCard className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -221,6 +257,43 @@ export default function OnboardingPage() {
                   />
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Waist (cm)</Label>
+                  <Input 
+                    type="number" 
+                    placeholder="80" 
+                    value={formData.waist} 
+                    onChange={(e) => updateFormData({ waist: e.target.value })}
+                    className="bg-white/5 border-white/10"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-accent" /> Neck (cm)</Label>
+                  <Input 
+                    type="number" 
+                    placeholder="40" 
+                    value={formData.neck} 
+                    onChange={(e) => updateFormData({ neck: e.target.value })}
+                    className="bg-white/5 border-white/10"
+                  />
+                </div>
+              </div>
+
+              {formData.gender === "female" && (
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Hip (cm)</Label>
+                  <Input 
+                    type="number" 
+                    placeholder="90" 
+                    value={formData.hip} 
+                    onChange={(e) => updateFormData({ hip: e.target.value })}
+                    className="bg-white/5 border-white/10"
+                  />
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Label>Activity Level</Label>
                 <Select value={formData.activityLevel} onValueChange={(v) => updateFormData({ activityLevel: v })}>
@@ -255,7 +328,7 @@ export default function OnboardingPage() {
                 </Button>
                 <Button 
                   className="flex-[2] rounded-full h-auto py-4 shadow-lg shadow-primary/20" 
-                  disabled={!formData.height || !formData.weight || loading}
+                  disabled={!formData.height || !formData.weight || !formData.waist || !formData.neck || (formData.gender === 'female' && !formData.hip) || loading}
                   onClick={runAssessment}
                 >
                   {loading ? "Analyzing..." : "Analyze Body"} <Activity className="ml-2 w-4 h-4" />
@@ -276,14 +349,14 @@ export default function OnboardingPage() {
             </div>
             
             <GlassCard className="space-y-6">
-              <div className="flex justify-between items-center p-4 rounded-2xl bg-white/5 border border-white/10">
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Your BMI</p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">BMI</p>
                   <p className="text-2xl font-black text-primary">{calculateBMI()}</p>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Category</p>
-                  <p className="text-lg font-semibold">{calculateBMI() < 18.5 ? "Underweight" : calculateBMI() < 25 ? "Normal" : "Overweight"}</p>
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">Body Fat</p>
+                  <p className="text-2xl font-black text-accent">{formData.bodyFatPercentage}%</p>
                 </div>
               </div>
 
