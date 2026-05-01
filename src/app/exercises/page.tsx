@@ -6,11 +6,10 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX, Flame, Zap } from "lucide-react";
+import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EXERCISES, type Exercise } from "@/lib/exercises";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
@@ -35,7 +34,7 @@ export default function ExerciseLibrary() {
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-white/5 pt-8 pb-4">
         <div className="px-6 mb-4">
-          <h1 className="text-3xl font-bold font-headline mb-4">Exercise Library</h1>
+          <h1 className="text-3xl font-bold font-headline mb-4 tracking-tighter">Exercise Library</h1>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
@@ -49,17 +48,17 @@ export default function ExerciseLibrary() {
 
         <div className="px-6 no-scrollbar flex gap-2 overflow-x-auto pb-2">
           {mainCategories.map((cat) => (
-            <Button 
+            <button 
               key={cat}
-              variant={activeCategory === cat ? "default" : "outline"}
-              size="sm"
-              className={`rounded-full px-5 h-9 shrink-0 transition-all ${
-                activeCategory === cat ? "shadow-lg shadow-primary/20" : "border-white/10 bg-white/5"
+              className={`rounded-full px-5 h-9 shrink-0 transition-all text-sm font-bold tracking-tight border ${
+                activeCategory === cat 
+                ? "bg-primary border-primary text-white shadow-lg shadow-primary/20" 
+                : "border-white/10 bg-white/5 text-muted-foreground hover:bg-white/10"
               }`}
               onClick={() => setActiveCategory(cat)}
             >
               {cat}
-            </Button>
+            </button>
           ))}
         </div>
       </div>
@@ -130,21 +129,20 @@ export default function ExerciseLibrary() {
 }
 
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
-  const imageData = PlaceHolderImages.find(img => img.id === exercise.imageId);
   const [imageError, setImageError] = useState(false);
 
   return (
     <GlassCard className="p-0 overflow-hidden group border-white/5 hover:border-primary/30 transition-all duration-500">
       <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-card to-background">
-        {!imageError && imageData ? (
+        {!imageError ? (
           <>
             <Image 
-              src={imageData.imageUrl} 
+              src={exercise.imageUrl} 
               alt={exercise.name} 
               fill 
               className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
               onError={() => setImageError(true)}
-              data-ai-hint={imageData.imageHint}
+              data-ai-hint={exercise.imageHint}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
           </>
@@ -153,7 +151,6 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             <div className="p-4 bg-primary/20 rounded-full border border-primary/30">
               <Dumbbell className="w-8 h-8 text-primary opacity-50" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Visual Pending</span>
           </div>
         )}
         
@@ -174,9 +171,9 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             {exercise.category}
           </p>
         </div>
-        <Button size="icon" variant="ghost" className="rounded-full bg-white/5 hover:bg-primary/20 hover:text-primary transition-all">
-          <Info className="w-5 h-5" />
-        </Button>
+        <button className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:bg-primary/20 hover:text-primary transition-all">
+          <Info className="w-4 h-4" />
+        </button>
       </div>
     </GlassCard>
   );
