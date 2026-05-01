@@ -5,6 +5,13 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, Settings, BarChart3,
   Dumbbell, Target, Plus
@@ -156,7 +163,6 @@ export default function Dashboard() {
                   tickLine={false} 
                   tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
                 />
-                <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar 
                   dataKey="steps" 
                   fill="hsl(var(--primary))" 
