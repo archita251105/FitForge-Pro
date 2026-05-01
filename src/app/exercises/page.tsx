@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -5,10 +6,11 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX } from "lucide-react";
+import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX, Flame, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EXERCISES, type Exercise } from "@/lib/exercises";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
@@ -128,15 +130,33 @@ export default function ExerciseLibrary() {
 }
 
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
+  const imageData = PlaceHolderImages.find(img => img.id === exercise.imageId);
+  const [imageError, setImageError] = useState(false);
+
   return (
     <GlassCard className="p-0 overflow-hidden group border-white/5 hover:border-primary/30 transition-all duration-500">
-      <div className="relative h-44 w-full overflow-hidden">
-        <Image 
-          src={`https://picsum.photos/seed/${exercise.seed}/600/400`} 
-          alt={exercise.name} 
-          fill 
-          className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-70 group-hover:opacity-100" 
-        />
+      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-card to-background">
+        {!imageError && imageData ? (
+          <>
+            <Image 
+              src={imageData.imageUrl} 
+              alt={exercise.name} 
+              fill 
+              className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
+              onError={() => setImageError(true)}
+              data-ai-hint={imageData.imageHint}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          </>
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center space-y-3 bg-gradient-to-br from-primary/10 to-accent/5">
+            <div className="p-4 bg-primary/20 rounded-full border border-primary/30">
+              <Dumbbell className="w-8 h-8 text-primary opacity-50" />
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Visual Pending</span>
+          </div>
+        )}
+        
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge variant="secondary" className="bg-black/60 backdrop-blur-md border-white/10 text-[10px] font-bold uppercase tracking-wider">
             {exercise.difficulty}
@@ -146,11 +166,11 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
           </Badge>
         </div>
       </div>
-      <div className="p-5 flex justify-between items-center bg-gradient-to-t from-card/80 to-transparent">
+      <div className="p-5 flex justify-between items-center bg-card/90">
         <div>
-          <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{exercise.name}</h3>
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+          <h3 className="font-bold text-lg group-hover:text-primary transition-colors leading-tight">{exercise.name}</h3>
+          <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 mt-1 font-bold uppercase tracking-wider">
+            <Activity className="w-3 h-3 text-primary" />
             {exercise.category}
           </p>
         </div>

@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -17,6 +18,54 @@
       "description": "Woman performing bench press",
       "imageUrl": "https://picsum.photos/seed/bench/600/400",
       "imageHint": "bench press"
+    },
+    {
+      "id": "deadlift",
+      "description": "Athlete performing deadlift",
+      "imageUrl": "https://picsum.photos/seed/deadlift/600/400",
+      "imageHint": "deadlift gym"
+    },
+    {
+      "id": "press",
+      "description": "Shoulder press exercise",
+      "imageUrl": "https://picsum.photos/seed/shoulderpress/600/400",
+      "imageHint": "shoulder press"
+    },
+    {
+      "id": "curl",
+      "description": "Bicep curl with dumbbells",
+      "imageUrl": "https://picsum.photos/seed/bicepcurl/600/400",
+      "imageHint": "bicep curl"
+    },
+    {
+      "id": "row",
+      "description": "Back rowing exercise",
+      "imageUrl": "https://picsum.photos/seed/backrow/600/400",
+      "imageHint": "back rowing"
+    },
+    {
+      "id": "pulldown",
+      "description": "Lat pulldown machine",
+      "imageUrl": "https://picsum.photos/seed/latpull/600/400",
+      "imageHint": "lat pulldown"
+    },
+    {
+      "id": "fly",
+      "description": "Chest fly exercise",
+      "imageUrl": "https://picsum.photos/seed/chestfly/600/400",
+      "imageHint": "chest fly"
+    },
+    {
+      "id": "tricep",
+      "description": "Tricep pushdown with rope",
+      "imageUrl": "https://picsum.photos/seed/tricep/600/400",
+      "imageHint": "tricep pushdown"
+    },
+    {
+      "id": "extension",
+      "description": "Leg extension machine",
+      "imageUrl": "https://picsum.photos/seed/legext/600/400",
+      "imageHint": "leg extension"
     },
     {
       "id": "yoga",
