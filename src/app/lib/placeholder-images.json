@@ -2,6 +2,12 @@
 {
   "placeholderImages": [
     {
+      "id": "hero",
+      "description": "Athletic person training in a premium dark gym environment",
+      "imageUrl": "https://picsum.photos/seed/fithero1/1200/800",
+      "imageHint": "gym training"
+    },
+    {
       "id": "squat",
       "description": "Barbell Squat workout",
       "imageUrl": "https://picsum.photos/seed/squat1/800/600",
