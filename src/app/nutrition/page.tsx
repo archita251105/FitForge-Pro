@@ -34,37 +34,37 @@ interface DietPlan {
 
 const DIET_PLANS: Record<string, DietPlan> = {
   "Fat Loss": {
-    title: "Aggressive Fat Loss",
-    calories: "1700 - 1900",
-    protein: "140g - 160g",
-    carbs: "100g - 120g",
-    fats: "50g",
-    summary: "High protein intake to preserve muscle while maintaining a 500kcal deficit for optimized fat burning.",
+    title: "Sculpt & Shred Plan",
+    calories: "1600 - 1800",
+    protein: "120g - 140g",
+    carbs: "100g",
+    fats: "45g",
+    summary: "Focused on high protein density to preserve lean muscle while burning fat through a controlled caloric deficit.",
     meals: [
       {
         type: "Breakfast",
-        items: ["3 Egg Whites + 1 Whole Egg (Scrambled)", "Oats with Skimmed Milk (30g)", "Black Coffee"],
-        protein: "22g",
-        calories: "320",
+        items: ["3 Egg Whites + 1 Whole Egg", "Small bowl of berries", "Black Coffee or Green Tea"],
+        protein: "18g",
+        calories: "280",
         icon: Coffee
       },
       {
         type: "Lunch",
-        items: ["150g Grilled Chicken Breast / Soya Chunks", "Large Green Salad with Lemon", "Small bowl of Curd"],
-        protein: "45g",
-        calories: "450",
+        items: ["150g Grilled Chicken Breast", "Large Spinach & Broccoli Salad", "Olive oil dressing"],
+        protein: "40g",
+        calories: "400",
         icon: Beef
       },
       {
         type: "Snack",
-        items: ["Greek Yogurt (Low Fat)", "Handful of Almonds (10-12)"],
-        protein: "15g",
-        calories: "200",
+        items: ["Low-fat Greek Yogurt", "Handful of almonds"],
+        protein: "12g",
+        calories: "180",
         icon: Apple
       },
       {
         type: "Dinner",
-        items: ["100g Low-Fat Paneer / Tofu Stir-fry", "Sauteed Broccoli and Bell Peppers", "Small bowl of Clear Soup"],
+        items: ["120g Baked Fish or Tofu", "Stir-fry mixed vegetables", "Small portion of quinoa"],
         protein: "25g",
         calories: "350",
         icon: Utensils
@@ -72,114 +72,114 @@ const DIET_PLANS: Record<string, DietPlan> = {
     ]
   },
   "Muscle Gain": {
-    title: "Lean Bulking Plan",
-    calories: "2600 - 2800",
-    protein: "160g - 180g",
-    carbs: "250g - 300g",
-    fats: "70g",
-    summary: "A controlled surplus focusing on high-quality carbohydrates to fuel heavy lifting sessions and protein for recovery.",
+    title: "Power & Growth Plan",
+    calories: "2700 - 2900",
+    protein: "150g - 170g",
+    carbs: "300g",
+    fats: "75g",
+    summary: "High energy availability with optimized carbohydrate timing to fuel heavy lifting and maximize muscle protein synthesis.",
     meals: [
       {
         type: "Breakfast",
-        items: ["3 Whole Eggs", "2 Slices of Whole Wheat Toast", "Peanut Butter (1 tbsp)", "1 Banana"],
-        protein: "28g",
-        calories: "550",
+        items: ["3 Whole Eggs", "Oats with whole milk", "1 Banana", "Peanut butter"],
+        protein: "30g",
+        calories: "650",
         icon: Egg
       },
       {
         type: "Lunch",
-        items: ["200g Grilled Chicken / Fish", "1.5 cups Brown Rice", "Mixed Dal (Lentils)", "Green Salad"],
-        protein: "55g",
-        calories: "750",
+        items: ["200g Grilled Chicken / Lean Beef", "1.5 cups White Rice", "Mixed Lentils", "Avocado"],
+        protein: "50g",
+        calories: "800",
         icon: Beef
       },
       {
         type: "Snack",
-        items: ["Whey Protein Shake (or Soya Milk)", "Handful of Walnuts and Raisins"],
-        protein: "25g",
-        calories: "300",
+        items: ["Whey Protein Shake", "Cottage cheese with pineapple"],
+        protein: "35g",
+        calories: "350",
         icon: Droplets
       },
       {
         type: "Dinner",
-        items: ["150g Paneer / Chicken Tikka", "2 Multigrain Rotis", "Sauteed Spinach and Corn"],
+        items: ["180g Paneer or Salmon", "2 Whole wheat rotis / Sweet potato", "Sautéed greens"],
         protein: "35g",
-        calories: "600",
+        calories: "700",
         icon: Utensils
       }
     ]
   },
   "Weight Loss": {
-    title: "Balanced Weight Loss",
-    calories: "1800 - 2000",
-    protein: "120g - 140g",
-    carbs: "150g",
-    fats: "55g",
-    summary: "Moderate deficit with a balance of complex carbs and lean protein to ensure sustainable weight reduction.",
+    title: "Sustainable Balance Plan",
+    calories: "1900 - 2100",
+    protein: "100g - 120g",
+    carbs: "180g",
+    fats: "60g",
+    summary: "Balanced macronutrients with high fiber to ensure satiety and metabolic health during weight reduction.",
     meals: [
       {
         type: "Breakfast",
-        items: ["Vegetable Poha or Upma", "2 Boiled Egg Whites", "Green Tea"],
+        items: ["Vegetable Omelette", "1 slice whole grain toast", "Fruit juice (unsweetened)"],
         protein: "15g",
-        calories: "300",
+        calories: "350",
         icon: Coffee
       },
       {
         type: "Lunch",
-        items: ["120g Grilled Chicken / Chickpeas", "1 Whole Wheat Chapati", "Cucumber and Tomato Salad"],
-        protein: "35g",
-        calories: "450",
+        items: ["120g Chickpeas or Chicken", "Small bowl brown rice", "Cucumber & Tomato salad"],
+        protein: "25g",
+        calories: "500",
         icon: Beef
       },
       {
         type: "Snack",
-        items: ["1 Apple or Pear", "Roasted Chana (Handful)"],
-        protein: "10g",
+        items: ["1 Apple", "Small bowl of sprouts"],
+        protein: "8g",
         calories: "150",
         icon: Apple
       },
       {
         type: "Dinner",
-        items: ["Grilled Fish or 100g Paneer", "Bowl of Yellow Dal", "Mixed Veggies"],
-        protein: "28g",
-        calories: "400",
+        items: ["100g Grilled Tofu or Fish", "Mixed vegetable curry", "1 Chapati"],
+        protein: "22g",
+        calories: "450",
         icon: Utensils
       }
     ]
   },
   "Weight Gain": {
-    title: "Mass Gaining Plan",
-    calories: "3000+",
-    protein: "150g - 170g",
-    carbs: "400g",
-    fats: "80g",
-    summary: "High-density nutrient profile designed to maximize weight increase through calorie-dense whole foods.",
+    title: "Anabolic Mass Plan",
+    calories: "3200+",
+    protein: "130g - 150g",
+    carbs: "450g",
+    fats: "85g",
+    summary: "Nutrient-dense approach focusing on liquid calories and frequent meals to overcome a fast metabolism.",
     meals: [
       {
         type: "Breakfast",
-        items: ["4 Egg Omelette", "2 Stuffed Parathas", "Large Glass of Whole Milk"],
-        protein: "35g",
-        calories: "800",
+        items: ["4 Egg Scramble", "2 Stuffed Parathas", "Large glass of whole milk"],
+        protein: "40g",
+        calories: "850",
         icon: Egg
       },
       {
         type: "Lunch",
-        items: ["200g Paneer / Chicken Gravy", "2 cups White Rice", "Large bowl of Dal with Ghee"],
-        protein: "50g",
-        calories: "900",
+        items: ["200g Paneer/Chicken gravy", "2 cups Rice", "Dal with Ghee", "Curd"],
+        protein: "45g",
+        calories: "950",
         icon: Beef
       },
       {
         type: "Snack",
-        items: ["Peanut Butter Banana Sandwich", "Milkshake with Dry Fruits"],
-        protein: "20g",
+        items: ["Peanut butter sandwich", "Handful of dried fruits and nuts"],
+        protein: "15g",
         calories: "500",
         icon: Droplets
       },
       {
         type: "Dinner",
-        items: ["150g Soya / Chicken Stir-fry", "3 Rotis with Butter", "Potato and Pea Curry"],
-        protein: "40g",
+        items: ["150g Soya or Meat stir-fry", "3 Chapatis with butter", "Potato vegetable"],
+        protein: "35g",
         calories: "800",
         icon: Utensils
       }
@@ -199,17 +199,29 @@ export default function NutritionPage() {
     }
 
     if (user) {
+      // Use the unique user-scoped key to fetch the correct profile
       const profileStr = localStorage.getItem(`userProfile_${user.uid}`);
       if (profileStr) {
-        const profile = JSON.parse(profileStr);
-        setGoal(profile.finalGoal || "Muscle Gain");
+        try {
+          const profile = JSON.parse(profileStr);
+          // Set the goal from profile, with a fallback
+          setGoal(profile.finalGoal || profile.suggestedGoal || "Muscle Gain");
+        } catch (e) {
+          console.error("Failed to parse user profile", e);
+        }
       }
     }
   }, [user, isUserLoading, router]);
 
   const activePlan = DIET_PLANS[goal] || DIET_PLANS["Muscle Gain"];
 
-  if (isUserLoading || !user) return null;
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-primary">
+        <Utensils className="w-8 h-8 animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -231,7 +243,7 @@ export default function NutritionPage() {
               <Utensils className="text-primary w-6 h-6" />
             </div>
             <div className="text-[10px] font-bold px-3 py-1 rounded-full bg-primary text-white uppercase tracking-widest">
-              {goal} Plan
+              {goal} Target
             </div>
           </div>
           <h2 className="text-2xl font-bold mb-2">{activePlan.title}</h2>
@@ -259,7 +271,7 @@ export default function NutritionPage() {
           </GlassCard>
         </div>
 
-        {/* Detailed Macros */}
+        {/* Detailed Macros Progress Bars */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
             <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground px-1">
@@ -323,7 +335,7 @@ export default function NutritionPage() {
             <span className="font-bold text-sm">Coach's Pro Tip</span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Consistency is the secret ingredient. Hit your protein targets daily to ensure your hard work in the gym doesn't go to waste. Remember to drink at least 3-4L of water to aid digestion and performance.
+            Nutritional success is built on consistency, not perfection. Focus on meeting your protein goal daily to support muscle recovery, and drink at least 3-4 liters of water for peak performance.
           </p>
         </GlassCard>
       </div>
@@ -331,11 +343,11 @@ export default function NutritionPage() {
       {/* Bottom Nav */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
         <div className="flex justify-between items-center max-w-lg mx-auto">
-          <Link href="/dashboard" className="flex flex-col items-center gap-1 text-muted-foreground">
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <Activity className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Home</span>
           </Link>
-          <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground">
+          <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <Calendar className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Workouts</span>
           </Link>
@@ -343,11 +355,11 @@ export default function NutritionPage() {
             <Utensils className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Nutrition</span>
           </Link>
-          <Link href="/exercises" className="flex flex-col items-center gap-1 text-muted-foreground">
+          <Link href="/exercises" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <Dumbbell className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Library</span>
           </Link>
-          <Link href="/progress" className="flex flex-col items-center gap-1 text-muted-foreground">
+          <Link href="/progress" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <BarChart3 className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Progress</span>
           </Link>
