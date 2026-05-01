@@ -9,7 +9,7 @@ import {
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
   Dumbbell, Target, Plus, Trash2, LogOut, Scissors,
-  Settings
+  Settings, Utensils
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -113,7 +113,7 @@ export default function Dashboard() {
   }));
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-32">
       {/* Header */}
       <div className="pt-8 px-6 mb-8 flex items-center justify-between">
         <div>
@@ -314,6 +314,10 @@ export default function Dashboard() {
           <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <Calendar className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Workouts</span>
+          </Link>
+          <Link href="/nutrition" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
+            <Utensils className="w-6 h-6" />
+            <span className="text-[10px] font-bold uppercase">Nutrition</span>
           </Link>
           <Link href="/exercises" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
             <Dumbbell className="w-6 h-6" />

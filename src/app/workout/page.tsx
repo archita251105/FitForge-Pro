@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { 
   ChevronRight, Calendar, Dumbbell, Sparkles, 
-  CheckCircle2, Clock, Zap, ArrowLeft, BarChart3, Activity
+  CheckCircle2, Clock, Zap, ArrowLeft, BarChart3, Activity,
+  Utensils
 } from "lucide-react";
 import Link from "next/link";
 import { useUser } from "@/firebase";
@@ -86,7 +88,7 @@ export default function WorkoutPlanPage() {
   if (isUserLoading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-32">
       <div className="pt-8 px-6 mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/dashboard">
@@ -182,6 +184,10 @@ export default function WorkoutPlanPage() {
           <Link href="/workout" className="flex flex-col items-center gap-1 text-primary">
             <Calendar className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Workouts</span>
+          </Link>
+          <Link href="/nutrition" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
+            <Utensils className="w-6 h-6" />
+            <span className="text-[10px] font-bold uppercase">Nutrition</span>
           </Link>
           <Link href="/exercises" className="flex flex-col items-center gap-1 text-muted-foreground">
             <Dumbbell className="w-6 h-6" />

@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX } from "lucide-react";
+import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EXERCISES, type Exercise } from "@/lib/exercises";
@@ -31,7 +31,7 @@ export default function ExerciseLibrary() {
   }, [activeCategory]);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-32">
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-white/5 pt-8 pb-4">
         <div className="px-6 mb-4">
           <h1 className="text-3xl font-bold font-headline mb-4 tracking-tighter">Exercise Library</h1>
@@ -113,6 +113,10 @@ export default function ExerciseLibrary() {
           <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground">
             <Calendar className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Workouts</span>
+          </Link>
+          <Link href="/nutrition" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
+            <Utensils className="w-6 h-6" />
+            <span className="text-[10px] font-bold uppercase">Nutrition</span>
           </Link>
           <Link href="/exercises" className="flex flex-col items-center gap-1 text-primary">
             <Dumbbell className="w-6 h-6" />

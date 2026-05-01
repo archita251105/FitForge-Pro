@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft, BarChart3, Activity, Calendar, 
   Dumbbell, Trophy, Flame, Footprints, History,
-  Trash2, AlertTriangle
+  Trash2, AlertTriangle, Utensils
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -256,6 +257,10 @@ export default function ProgressPage() {
           <Link href="/workout" className="flex flex-col items-center gap-1 text-muted-foreground">
             <Calendar className="w-6 h-6" />
             <span className="text-[10px] font-bold uppercase">Workouts</span>
+          </Link>
+          <Link href="/nutrition" className="flex flex-col items-center gap-1 text-muted-foreground hover:text-white transition-colors">
+            <Utensils className="w-6 h-6" />
+            <span className="text-[10px] font-bold uppercase">Nutrition</span>
           </Link>
           <Link href="/exercises" className="flex flex-col items-center gap-1 text-muted-foreground">
             <Dumbbell className="w-6 h-6" />
