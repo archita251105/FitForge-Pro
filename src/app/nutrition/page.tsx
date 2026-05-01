@@ -14,183 +14,49 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/firebase";
 
-interface Meal {
+interface MealTemplate {
   type: string;
   items: string[];
-  protein: string;
-  calories: string;
+  proteinRatio: number; // Percentage of daily protein
+  calorieRatio: number; // Percentage of daily calories
   icon: any;
 }
 
-interface DietPlan {
-  title: string;
-  calories: string;
-  protein: string;
-  carbs: string;
-  fats: string;
-  summary: string;
-  meals: Meal[];
-}
-
-const DIET_PLANS: Record<string, DietPlan> = {
-  "Fat Loss": {
-    title: "Sculpt & Shred Plan",
-    calories: "1600 - 1800",
-    protein: "120g - 140g",
-    carbs: "100g",
-    fats: "45g",
-    summary: "Focused on high protein density to preserve lean muscle while burning fat through a controlled caloric deficit.",
-    meals: [
-      {
-        type: "Breakfast",
-        items: ["3 Egg Whites + 1 Whole Egg", "Small bowl of berries", "Black Coffee or Green Tea"],
-        protein: "18g",
-        calories: "280",
-        icon: Coffee
-      },
-      {
-        type: "Lunch",
-        items: ["150g Grilled Chicken Breast", "Large Spinach & Broccoli Salad", "Olive oil dressing"],
-        protein: "40g",
-        calories: "400",
-        icon: Beef
-      },
-      {
-        type: "Snack",
-        items: ["Low-fat Greek Yogurt", "Handful of almonds"],
-        protein: "12g",
-        calories: "180",
-        icon: Apple
-      },
-      {
-        type: "Dinner",
-        items: ["120g Baked Fish or Tofu", "Stir-fry mixed vegetables", "Small portion of quinoa"],
-        protein: "25g",
-        calories: "350",
-        icon: Utensils
-      }
-    ]
+const MEAL_TEMPLATES: MealTemplate[] = [
+  {
+    type: "Breakfast",
+    items: ["3-4 Egg Whites + 1 Whole Egg", "Small bowl of oats or berries", "Black Coffee or Green Tea"],
+    proteinRatio: 0.20,
+    calorieRatio: 0.20,
+    icon: Coffee
   },
-  "Muscle Gain": {
-    title: "Power & Growth Plan",
-    calories: "2700 - 2900",
-    protein: "150g - 170g",
-    carbs: "300g",
-    fats: "75g",
-    summary: "High energy availability with optimized carbohydrate timing to fuel heavy lifting and maximize muscle protein synthesis.",
-    meals: [
-      {
-        type: "Breakfast",
-        items: ["3 Whole Eggs", "Oats with whole milk", "1 Banana", "Peanut butter"],
-        protein: "30g",
-        calories: "650",
-        icon: Egg
-      },
-      {
-        type: "Lunch",
-        items: ["200g Grilled Chicken / Lean Beef", "1.5 cups White Rice", "Mixed Lentils", "Avocado"],
-        protein: "50g",
-        calories: "800",
-        icon: Beef
-      },
-      {
-        type: "Snack",
-        items: ["Whey Protein Shake", "Cottage cheese with pineapple"],
-        protein: "35g",
-        calories: "350",
-        icon: Droplets
-      },
-      {
-        type: "Dinner",
-        items: ["180g Paneer or Salmon", "2 Whole wheat rotis / Sweet potato", "Sautéed greens"],
-        protein: "35g",
-        calories: "700",
-        icon: Utensils
-      }
-    ]
+  {
+    type: "Lunch",
+    items: ["Grilled Chicken Breast or Lean Beef", "Brown Rice or Quinoa", "Large seasonal salad with olive oil"],
+    proteinRatio: 0.35,
+    calorieRatio: 0.35,
+    icon: Beef
   },
-  "Weight Loss": {
-    title: "Sustainable Balance Plan",
-    calories: "1900 - 2100",
-    protein: "100g - 120g",
-    carbs: "180g",
-    fats: "60g",
-    summary: "Balanced macronutrients with high fiber to ensure satiety and metabolic health during weight reduction.",
-    meals: [
-      {
-        type: "Breakfast",
-        items: ["Vegetable Omelette", "1 slice whole grain toast", "Fruit juice (unsweetened)"],
-        protein: "15g",
-        calories: "350",
-        icon: Coffee
-      },
-      {
-        type: "Lunch",
-        items: ["120g Chickpeas or Chicken", "Small bowl brown rice", "Cucumber & Tomato salad"],
-        protein: "25g",
-        calories: "500",
-        icon: Beef
-      },
-      {
-        type: "Snack",
-        items: ["1 Apple", "Small bowl of sprouts"],
-        protein: "8g",
-        calories: "150",
-        icon: Apple
-      },
-      {
-        type: "Dinner",
-        items: ["100g Grilled Tofu or Fish", "Mixed vegetable curry", "1 Chapati"],
-        protein: "22g",
-        calories: "450",
-        icon: Utensils
-      }
-    ]
+  {
+    type: "Snack",
+    items: ["Greek Yogurt or Whey Shake", "Handful of raw almonds", "1 piece of fruit"],
+    proteinRatio: 0.15,
+    calorieRatio: 0.15,
+    icon: Apple
   },
-  "Weight Gain": {
-    title: "Anabolic Mass Plan",
-    calories: "3200+",
-    protein: "130g - 150g",
-    carbs: "450g",
-    fats: "85g",
-    summary: "Nutrient-dense approach focusing on liquid calories and frequent meals to overcome a fast metabolism.",
-    meals: [
-      {
-        type: "Breakfast",
-        items: ["4 Egg Scramble", "2 Stuffed Parathas", "Large glass of whole milk"],
-        protein: "40g",
-        calories: "850",
-        icon: Egg
-      },
-      {
-        type: "Lunch",
-        items: ["200g Paneer/Chicken gravy", "2 cups Rice", "Dal with Ghee", "Curd"],
-        protein: "45g",
-        calories: "950",
-        icon: Beef
-      },
-      {
-        type: "Snack",
-        items: ["Peanut butter sandwich", "Handful of dried fruits and nuts"],
-        protein: "15g",
-        calories: "500",
-        icon: Droplets
-      },
-      {
-        type: "Dinner",
-        items: ["150g Soya or Meat stir-fry", "3 Chapatis with butter", "Potato vegetable"],
-        protein: "35g",
-        calories: "800",
-        icon: Utensils
-      }
-    ]
+  {
+    type: "Dinner",
+    items: ["Baked Fish, Paneer, or Tofu", "Sautéed green vegetables", "Sweet potato or 1 Chapati"],
+    proteinRatio: 0.30,
+    calorieRatio: 0.30,
+    icon: Utensils
   }
-};
+];
 
 export default function NutritionPage() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
-  const [goal, setGoal] = useState<string>("Muscle Gain");
+  const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -199,21 +65,16 @@ export default function NutritionPage() {
     }
 
     if (user) {
-      // Use the unique user-scoped key to fetch the correct profile
       const profileStr = localStorage.getItem(`userProfile_${user.uid}`);
       if (profileStr) {
         try {
-          const profile = JSON.parse(profileStr);
-          // Set the goal from profile, with a fallback
-          setGoal(profile.finalGoal || profile.suggestedGoal || "Muscle Gain");
+          setProfile(JSON.parse(profileStr));
         } catch (e) {
           console.error("Failed to parse user profile", e);
         }
       }
     }
   }, [user, isUserLoading, router]);
-
-  const activePlan = DIET_PLANS[goal] || DIET_PLANS["Muscle Gain"];
 
   if (isUserLoading || !user) {
     return (
@@ -222,6 +83,38 @@ export default function NutritionPage() {
       </div>
     );
   }
+
+  // Calculation Logic
+  const weight = profile?.currentWeightKg || profile?.weight || 75; // Fallback to 75kg
+  const goal = profile?.finalGoal || profile?.suggestedGoal || "Muscle Gain";
+
+  // Protein Multiplier Logic
+  let proteinMultiplier = 2.0;
+  let calorieMultiplier = 30;
+  let goalTitle = "Balanced Performance";
+  let summary = "Maintaining a steady energy balance for optimal performance.";
+
+  if (goal === "Fat Loss" || goal === "Weight Loss") {
+    proteinMultiplier = 2.2; // High protein to preserve muscle in deficit
+    calorieMultiplier = 24;
+    goalTitle = "Sculpt & Shred";
+    summary = "Focused on high protein density to preserve lean muscle while burning fat.";
+  } else if (goal === "Muscle Gain") {
+    proteinMultiplier = 2.2; // High protein for synthesis
+    calorieMultiplier = 38;
+    goalTitle = "Power & Growth";
+    summary = "High energy availability to fuel heavy lifting and maximize muscle growth.";
+  } else if (goal === "Weight Gain") {
+    proteinMultiplier = 1.8; // Lower ratio to allow more room for energy-dense carbs/fats
+    calorieMultiplier = 42;
+    goalTitle = "Anabolic Mass";
+    summary = "Nutrient-dense approach focusing on frequent meals to overcome a fast metabolism.";
+  }
+
+  const dailyProtein = Math.round(weight * proteinMultiplier);
+  const dailyCalories = Math.round(weight * calorieMultiplier);
+  const dailyCarbs = Math.round((dailyCalories * 0.45) / 4);
+  const dailyFats = Math.round((dailyCalories * 0.25) / 9);
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -232,7 +125,12 @@ export default function NutritionPage() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold font-headline tracking-tighter">Nutrition Lab</h1>
+        <div>
+          <h1 className="text-3xl font-bold font-headline tracking-tighter">Nutrition Lab</h1>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+            Based on your {weight}kg body weight
+          </p>
+        </div>
       </div>
 
       <div className="px-6 space-y-6">
@@ -246,9 +144,9 @@ export default function NutritionPage() {
               {goal} Target
             </div>
           </div>
-          <h2 className="text-2xl font-bold mb-2">{activePlan.title}</h2>
+          <h2 className="text-2xl font-bold mb-2">{goalTitle}</h2>
           <p className="text-sm text-muted-foreground leading-relaxed italic">
-            "{activePlan.summary}"
+            "{summary}"
           </p>
         </GlassCard>
 
@@ -259,15 +157,15 @@ export default function NutritionPage() {
               <Flame className="w-4 h-4 text-orange-400" />
               <span className="text-[10px] font-bold uppercase text-muted-foreground">Daily Kcal</span>
             </div>
-            <p className="text-xl font-bold">{activePlan.calories}</p>
+            <p className="text-xl font-bold">{dailyCalories} kcal</p>
           </GlassCard>
 
           <GlassCard className="p-4 bg-blue-500/5 border-blue-500/10">
             <div className="flex items-center gap-2 mb-2">
               <Beef className="w-4 h-4 text-blue-400" />
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Protein Target</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Protein (2.2g/kg)</span>
             </div>
-            <p className="text-xl font-bold">{activePlan.protein}</p>
+            <p className="text-xl font-bold">{dailyProtein}g</p>
           </GlassCard>
         </div>
 
@@ -276,7 +174,7 @@ export default function NutritionPage() {
           <div className="space-y-1">
             <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground px-1">
               <span>Carbs</span>
-              <span>{activePlan.carbs}</span>
+              <span>{dailyCarbs}g</span>
             </div>
             <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
               <div className="h-full bg-primary w-[70%]" />
@@ -285,7 +183,7 @@ export default function NutritionPage() {
           <div className="space-y-1">
             <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground px-1">
               <span>Fats</span>
-              <span>{activePlan.fats}</span>
+              <span>{dailyFats}g</span>
             </div>
             <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
               <div className="h-full bg-accent w-[40%]" />
@@ -299,32 +197,37 @@ export default function NutritionPage() {
             <Info className="w-5 h-5 text-primary" /> Daily Meal Chart
           </h3>
           <div className="space-y-4">
-            {activePlan.meals.map((meal, idx) => (
-              <GlassCard key={idx} className="p-5 border-white/5 group hover:border-primary/20 transition-all">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white/5 rounded-xl">
-                      <meal.icon className="w-5 h-5 text-muted-foreground" />
+            {MEAL_TEMPLATES.map((meal, idx) => {
+              const mealProtein = Math.round(dailyProtein * meal.proteinRatio);
+              const mealCalories = Math.round(dailyCalories * meal.calorieRatio);
+              
+              return (
+                <GlassCard key={idx} className="p-5 border-white/5 group hover:border-primary/20 transition-all">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-white/5 rounded-xl">
+                        <meal.icon className="w-5 h-5 text-muted-foreground" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-primary">{meal.type}</h4>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">
+                          {mealProtein}g Protein • {mealCalories} kcal
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold text-primary">{meal.type}</h4>
-                      <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">
-                        {meal.protein} Protein • {meal.calories} kcal
-                      </p>
-                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
-                </div>
-                <ul className="space-y-2">
-                  {meal.items.map((item, i) => (
-                    <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <div className="w-1 h-1 rounded-full bg-primary/50" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </GlassCard>
-            ))}
+                  <ul className="space-y-2">
+                    {meal.items.map((item, i) => (
+                      <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <div className="w-1 h-1 rounded-full bg-primary/50" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </GlassCard>
+              );
+            })}
           </div>
         </div>
 
@@ -335,7 +238,7 @@ export default function NutritionPage() {
             <span className="font-bold text-sm">Coach's Pro Tip</span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Nutritional success is built on consistency, not perfection. Focus on meeting your protein goal daily to support muscle recovery, and drink at least 3-4 liters of water for peak performance.
+            Since your goal is {goal}, hitting your {dailyProtein}g protein target is critical for {goal.includes('Gain') ? 'building new tissue' : 'protecting existing muscle'}. Try to spread your protein intake evenly across these 4 meals for maximum absorption.
           </p>
         </GlassCard>
       </div>
