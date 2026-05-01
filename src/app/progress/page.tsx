@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft, BarChart3, Activity, Calendar, 
   Dumbbell, Trophy, Flame, Footprints, History,
-  Trash2
+  Trash2, AlertTriangle
 } from "lucide-react";
 import Link from "next/link";
 import { 
@@ -14,6 +15,16 @@ import {
   ResponsiveContainer
 } from "recharts";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface WorkoutSession {
   id: string;
@@ -32,6 +43,7 @@ export default function ProgressPage() {
   const { toast } = useToast();
   const [profile, setProfile] = useState<any>(null);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [sessionToDelete, setSessionToDelete] = useState<WorkoutSession | null>(null);
 
   useEffect(() => {
     const savedProfile = localStorage.getItem("userProfile");
@@ -39,33 +51,42 @@ export default function ProgressPage() {
       setProfile(JSON.parse(savedProfile));
     }
 
-    const savedSessionsData = localStorage.getItem("fitforge_sessions");
-    if (savedSessionsData) {
-      try {
-        setSessions(JSON.parse(savedSessionsData));
-      } catch (e) {
-        console.error("Failed to parse sessions", e);
-        setSessions([]);
+    const loadSessions = () => {
+      const savedSessionsData = localStorage.getItem("fitforge_sessions");
+      if (savedSessionsData) {
+        try {
+          setSessions(JSON.parse(savedSessionsData));
+        } catch (e) {
+          console.error("Failed to parse sessions", e);
+          setSessions([]);
+        }
       }
-    }
+    };
+
+    loadSessions();
+    // Listen for storage changes in other tabs/windows
+    window.addEventListener('storage', loadSessions);
+    return () => window.removeEventListener('storage', loadSessions);
   }, []);
 
-  const deleteSession = (id: string, date: string) => {
-    const isConfirmed = window.confirm("Are you sure you want to delete this workout record? This cannot be undone.");
-    if (isConfirmed) {
-      const updated = sessions.filter(s => {
-        // Match by ID if it exists, otherwise fallback to exact date match
-        if (s.id && id) return s.id !== id;
-        return s.date !== date;
-      });
-      
-      setSessions(updated);
-      localStorage.setItem("fitforge_sessions", JSON.stringify(updated));
-      toast({
-        title: "Session deleted",
-        description: "The workout record has been removed from your history.",
-      });
-    }
+  const confirmDelete = () => {
+    if (!sessionToDelete) return;
+
+    const updated = sessions.filter(s => {
+      // Primary match by ID
+      if (s.id && sessionToDelete.id) return s.id !== sessionToDelete.id;
+      // Fallback match by exact date timestamp
+      return s.date !== sessionToDelete.date;
+    });
+    
+    setSessions(updated);
+    localStorage.setItem("fitforge_sessions", JSON.stringify(updated));
+    setSessionToDelete(null);
+
+    toast({
+      title: "Session deleted",
+      description: "The workout record has been removed from your history.",
+    });
   };
 
   // Compute Session Stats
@@ -158,7 +179,12 @@ export default function ProgressPage() {
 
         {/* Session History */}
         <div className="space-y-4">
-          <h3 className="text-lg font-bold flex items-center gap-2"><History className="w-5 h-5 text-primary" /> Workout History</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold flex items-center gap-2"><History className="w-5 h-5 text-primary" /> Workout History</h3>
+            <span className="text-[10px] font-bold text-muted-foreground bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
+              {sessions.length} RECORDED
+            </span>
+          </div>
           <div className="space-y-3">
             {sessions.length > 0 ? (
               sessions.map((session, idx) => (
@@ -179,18 +205,14 @@ export default function ProgressPage() {
                       <p className="text-sm font-black text-primary">{session.calories} kcal</p>
                       <p className="text-[10px] text-muted-foreground font-bold uppercase">{session.steps} steps</p>
                     </div>
-                    <button 
-                      type="button"
-                      className="h-9 w-9 rounded-full bg-white/5 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all flex items-center justify-center border border-white/5"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        deleteSession(session.id, session.date);
-                      }}
-                      aria-label="Delete session"
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-9 w-9 rounded-full bg-white/5 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all border border-white/5"
+                      onClick={() => setSessionToDelete(session)}
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </GlassCard>
               ))
@@ -203,6 +225,30 @@ export default function ProgressPage() {
           </div>
         </div>
       </div>
+
+      {/* Confirmation Dialog */}
+      <AlertDialog open={!!sessionToDelete} onOpenChange={(open) => !open && setSessionToDelete(null)}>
+        <AlertDialogContent className="bg-card border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-destructive" />
+              Delete Session?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Are you sure you want to remove this session from your history? This will permanently update your total calories and step counts.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-white/10 hover:bg-white/10 rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-full"
+            >
+              Confirm Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Bottom Nav */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
