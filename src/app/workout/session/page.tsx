@@ -9,10 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   X, Timer, CheckCircle2, ChevronRight, 
-  Dumbbell, Play, Pause, RotateCcw, Footprints, Flame
+  Dumbbell, Play, Pause, RotateCcw, Footprints, AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/firebase";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Exercise {
   name: string;
@@ -30,12 +40,14 @@ export default function WorkoutSessionPage() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
+  
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [isActive, setIsActive] = useState(true);
   const [completedSets, setCompletedSets] = useState<boolean[]>([]);
   const [gymSteps, setGymSteps] = useState<string>("");
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   
   // Total stats for the final report
   const [totalCompletedSets, setTotalCompletedSets] = useState(0);
@@ -52,22 +64,26 @@ export default function WorkoutSessionPage() {
       router.push("/workout");
       return;
     }
-    const parsed = JSON.parse(data);
-    setRoutine(parsed);
-    
-    // Calculate total planned sets for the whole routine
-    let total = 0;
-    parsed.exercises.forEach((ex: Exercise) => {
-      const match = ex.sets.match(/\d+/);
-      total += match ? parseInt(match[0]) : 3;
-    });
-    setTotalPlannedSets(total);
+    try {
+      const parsed = JSON.parse(data);
+      setRoutine(parsed);
+      
+      // Calculate total planned sets for the whole routine
+      let total = 0;
+      parsed.exercises.forEach((ex: Exercise) => {
+        const match = ex.sets.match(/\d+/);
+        total += match ? parseInt(match[0]) : 3;
+      });
+      setTotalPlannedSets(total);
 
-    // Initialize current exercise sets
-    if (parsed.exercises[0]) {
-      const setMatch = parsed.exercises[0].sets.match(/\d+/);
-      const setCount = setMatch ? parseInt(setMatch[0]) : 3;
-      setCompletedSets(new Array(setCount).fill(false));
+      // Initialize current exercise sets
+      if (parsed.exercises[0]) {
+        const setMatch = parsed.exercises[0].sets.match(/\d+/);
+        const setCount = setMatch ? parseInt(setMatch[0]) : 3;
+        setCompletedSets(new Array(setCount).fill(false));
+      }
+    } catch (e) {
+      router.push("/workout");
     }
   }, [router, user, isUserLoading]);
 
@@ -92,7 +108,7 @@ export default function WorkoutSessionPage() {
   const currentExercise = routine?.exercises[currentIndex];
   const allSetsDone = completedSets.length > 0 && completedSets.every(s => s);
   
-  // Progress is (previous exercises sets + current completed sets) / total planned sets
+  // Progress calculation
   const progress = totalPlannedSets > 0 ? (totalCompletedSets / totalPlannedSets) * 100 : 0;
 
   const handleToggleSet = (idx: number) => {
@@ -117,11 +133,9 @@ export default function WorkoutSessionPage() {
     }
   };
 
-  const handleCancel = () => {
-    if (window.confirm("Cancel session? Your progress for this workout will not be saved.")) {
-      localStorage.removeItem("activeSession");
-      router.push("/workout");
-    }
+  const confirmCancel = () => {
+    localStorage.removeItem("activeSession");
+    router.push("/workout");
   };
 
   const handleFinish = () => {
@@ -176,7 +190,7 @@ export default function WorkoutSessionPage() {
           variant="ghost" 
           size="icon" 
           className="rounded-full bg-white/5"
-          onClick={handleCancel}
+          onClick={() => setIsCancelDialogOpen(true)}
         >
           <X className="w-5 h-5" />
         </Button>
@@ -278,10 +292,33 @@ export default function WorkoutSessionPage() {
             Finish Workout <CheckCircle2 className="ml-2 w-5 h-5" />
           </Button>
         )}
-        <Button variant="ghost" className="text-muted-foreground hover:text-white" onClick={handleCancel}>
+        <Button variant="ghost" className="text-muted-foreground hover:text-white" onClick={() => setIsCancelDialogOpen(true)}>
           Cancel Session
         </Button>
       </div>
+
+      <AlertDialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+        <AlertDialogContent className="bg-card border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-destructive" />
+              Cancel Workout?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Are you sure you want to exit? Your progress for this session will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-white/10 hover:bg-white/10 rounded-full">Keep Training</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmCancel}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-full"
+            >
+              Exit Session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
