@@ -133,9 +133,16 @@ export default function Dashboard() {
               <Settings className="w-5 h-5" />
             </Button>
           </Link>
-          <div className="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
-            <User className="text-primary w-6 h-6" />
-          </div>
+          <Link href="/profile">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center p-0"
+              title="Profile"
+            >
+              <User className="text-primary w-6 h-6" />
+            </Button>
+          </Link>
         </div>
       </div>
 
