@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FITFORGE PRO SECURITY RULES
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict User-Ownership model. Access to sensitive fitness and 
+     * nutritional data is exclusively granted to the authenticated owner of that data. 
+     * Global data, such as exercise libraries and workout templates, follows a Public Read/Private Write 
+     * model where only system administrators (not yet defined in this schema) would have write access.
+     *
+     * DATA STRUCTURE:
+     * All user-specific data is hierarchically organized under the top-level `/users/{userId}` collection. 
+     * This includes profiles, workout logs, nutrition logs, and progress metrics. The `{userId}` in the 
+     * path corresponds directly to the user's Firebase Authentication UID.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Path-Based Authorization: By nesting data under `/users/{userId}`, we avoid expensive get() 
+     *    lookups for nested subcollections. The path itself serves as the authority.
+     * 2. Relational Integrity: On document creation, we enforce that the internal ownership fields 
+     *    (e.g., `userId` or `id`) match the ID provided in the path.
+     * 3. Immutability: Once a document is linked to a user, the ownership field is made immutable 
+     *    on update to prevent data from being "stolen" or reassigned.
+     * 4. Global Read Access: Exercises and Workout Templates are considered public knowledge for 
+     *    authenticated users to facilitate dashboard functionality.
+     *
+     * PROTOTYPING MODE:
+     * These rules prioritize authorization (who can access) over validation (what the data looks like). 
+     * This allows for rapid iteration of the Flutter UI without updating security rules for every 
+     * schema tweak, while still maintaining high security.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks ownership and ensures the resource exists for updates/deletes. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /** @description Validates that the owner ID field in the data matches the path. */
+    function isValidCreate(userId, fieldName) {
+      return request.resource.data[fieldName] == userId;
+    }
+
+    /** @description Ensures the owner ID field cannot be changed during an update. */
+    function isImmutable(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the root User Profile document.
+     * @path /users/{userId}
+     * @allow (get) Authenticated user reads their own root document.
+     * @deny (create) User tries to set an 'id' field that doesn't match their UID.
+     * @principle Ownership based on Document ID.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidCreate(userId, 'id');
+      allow update: if isExistingOwner(userId) && isImmutable('id');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Redundant profile document path as defined in structure.
+       * @path /users/{userId}/profile/{profileId}
+       */
+      match /profile/{profileId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'id');
+        allow update: if isExistingOwner(userId) && isImmutable('id');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description User's active weekly workout schedule.
+       * @path /users/{userId}/weeklySchedules/{scheduleId}
+       */
+      match /weeklySchedules/{scheduleId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Historical logs of completed workout sessions.
+       * @path /users/{userId}/workoutSessions/{sessionId}
+       */
+      match /workoutSessions/{sessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /** @description Exercises performed within a session. */
+        match /exerciseLogs/{logId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.workoutSessionId == sessionId;
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+
+          /** @description Individual sets for a specific exercise log. */
+          match /setLogs/{setId} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId) && request.resource.data.workoutSessionExerciseLogId == logId;
+            allow update: if isExistingOwner(userId);
+            allow delete: if isExistingOwner(userId);
+          }
+        }
+      }
+
+      /**
+       * @description Tracking of body metrics like weight and BMI.
+       * @path /users/{userId}/progressLogs/{logId}
+       */
+      match /progressLogs/{logId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Daily nutrition totals and calorie tracking.
+       * @path /users/{userId}/nutritionLogs/{logId}
+       */
+      match /nutritionLogs/{logId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /** @description Individual food items consumed during the day. */
+        match /foodEntries/{entryId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.nutritionLogId == logId;
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Daily step counts and activity distance.
+       * @path /users/{userId}/stepLogs/{logId}
+       */
+      match /stepLogs/{logId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCreate(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Predefined exercises library.
+     * @path /exercises/{exerciseId}
+     * @allow (get, list) Any signed-in user browsing the exercise library.
+     * @deny (create, update, delete) Non-admin users attempting to modify the library.
+     */
+    match /exercises/{exerciseId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Global workout templates (e.g., "Leg Day").
+     * @path /workoutTemplates/{workoutTemplateId}
+     */
+    match /workoutTemplates/{workoutTemplateId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+
+      /** @description Exercises included in the global template. */
+      match /workoutTemplateExercises/{templateExerciseId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if false;
+      }
+    }
+
+    /**
+     * @description Global weekly plan templates (e.g., "Weight Loss Plan").
+     * @path /workoutPlanTemplates/{planTemplateId}
+     */
+    match /workoutPlanTemplates/{planTemplateId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+
+      /** @description Daily activities mapped within the plan template. */
+      match /workoutPlanDailyActivities/{activityId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if false;
+      }
+    }
+  }
+}
