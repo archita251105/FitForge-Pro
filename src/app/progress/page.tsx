@@ -7,7 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { 
   ArrowLeft, BarChart3, Activity, Calendar, 
   Dumbbell, TrendingUp, TrendingDown, 
-  Scale, Target, Trophy, Flame, Footprints, History
+  Scale, Target, Trophy, Flame, Footprints, History,
+  Trash2, ChevronRight
 } from "lucide-react";
 import Link from "next/link";
 import { 
@@ -15,6 +16,7 @@ import {
   ResponsiveContainer, XAxis, YAxis, 
   CartesianGrid, Tooltip 
 } from "recharts";
+import { useToast } from "@/hooks/use-toast";
 
 interface WorkoutSession {
   id: string;
@@ -30,6 +32,7 @@ interface WorkoutSession {
 }
 
 export default function ProgressPage() {
+  const { toast } = useToast();
   const [profile, setProfile] = useState<any>(null);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
@@ -43,10 +46,17 @@ export default function ProgressPage() {
     setSessions(savedSessions);
   }, []);
 
-  const currentWeight = profile?.weight || 78.5;
-  const initialWeight = 82.5;
-  const weightDiff = (initialWeight - currentWeight).toFixed(1);
-  const isLosing = Number(weightDiff) >= 0;
+  const deleteSession = (id: string) => {
+    if (confirm("Are you sure you want to delete this workout record? This cannot be undone.")) {
+      const updated = sessions.filter(s => s.id !== id);
+      setSessions(updated);
+      localStorage.setItem("fitforge_sessions", JSON.stringify(updated));
+      toast({
+        title: "Session deleted",
+        description: "The workout record has been removed from your history.",
+      });
+    }
+  };
 
   // Compute Session Stats
   const totalWorkouts = sessions.length;
@@ -119,7 +129,7 @@ export default function ProgressPage() {
               </div>
               <div className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sessions.slice(0, 7).reverse()}>
+                  <BarChart data={[...sessions].slice(0, 7).reverse()}>
                     <Bar dataKey="calories" fill="hsl(var(--accent))" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -135,7 +145,7 @@ export default function ProgressPage() {
               </div>
               <div className="h-[100px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sessions.slice(0, 7).reverse()}>
+                  <BarChart data={[...sessions].slice(0, 7).reverse()}>
                     <Bar dataKey="steps" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -144,57 +154,48 @@ export default function ProgressPage() {
           </div>
         </div>
 
-        {/* Latest Session */}
-        {latestWorkout && (
-          <GlassCard className="p-6">
-            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-6 flex items-center gap-2">
-              <History className="w-4 h-4" /> Latest Workout
-            </h3>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-xl font-bold">{latestWorkout.name}</p>
-                <p className="text-xs text-muted-foreground">{new Date(latestWorkout.date).toLocaleDateString()} • {latestWorkout.durationMinutes} mins</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xl font-bold text-primary">{latestWorkout.completionPercentage}%</p>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase">Done</p>
-              </div>
-            </div>
-            <Progress value={latestWorkout.completionPercentage} className="h-1.5 bg-white/5" />
-          </GlassCard>
-        )}
-
-        {/* Weekly Efficiency */}
-        <GlassCard className="p-6">
-          <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-6">Weekly Training Frequency</h3>
-          <div className="grid grid-cols-7 gap-2">
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => {
-              const hasWorkout = last7Days.some(s => new Date(s.date).getDay() === (i + 1) % 7);
-              return (
-                <div key={i} className="flex flex-col items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground uppercase">{day}</span>
-                  <div className={`w-full aspect-square rounded-lg flex items-center justify-center border transition-all ${
-                    hasWorkout 
-                      ? "bg-primary/20 border-primary/40 text-primary" 
-                      : "bg-white/5 border-white/10 text-muted-foreground/30"
-                  }`}>
-                    <Dumbbell className="w-4 h-4" />
+        {/* Session History */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-bold flex items-center gap-2"><History className="w-5 h-5 text-primary" /> Workout History</h3>
+          <div className="space-y-3">
+            {sessions.length > 0 ? (
+              sessions.map((session) => (
+                <GlassCard key={session.id} className="p-4 flex items-center justify-between border-white/5 group hover:border-primary/20 transition-all">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                      <Calendar className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-sm leading-tight">{session.name}</h4>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
+                        {new Date(session.date).toLocaleDateString()} • {session.durationMinutes}m
+                      </p>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                  <div className="flex items-center gap-4">
+                    <div className="text-right hidden sm:block">
+                      <p className="text-sm font-black text-primary">{session.calories} kcal</p>
+                      <p className="text-[10px] text-muted-foreground font-bold uppercase">{session.steps} steps</p>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 rounded-full bg-white/0 hover:bg-destructive/20 hover:text-destructive text-muted-foreground transition-all"
+                      onClick={() => deleteSession(session.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </GlassCard>
+              ))
+            ) : (
+              <GlassCard className="p-10 text-center border-dashed border-white/10">
+                <Dumbbell className="w-10 h-10 text-muted-foreground/20 mx-auto mb-4" />
+                <p className="text-muted-foreground text-sm italic">No history yet. Complete a workout to start tracking!</p>
+              </GlassCard>
+            )}
           </div>
-          <div className="mt-6 flex items-center justify-between">
-            <div>
-              <p className="text-2xl font-black">{last7Days.length}/7</p>
-              <p className="text-[10px] text-muted-foreground uppercase font-bold">Sessions This Week</p>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-black text-primary">{Math.round((last7Days.length / 7) * 100)}%</p>
-              <p className="text-[10px] text-muted-foreground uppercase font-bold">Frequency</p>
-            </div>
-          </div>
-        </GlassCard>
+        </div>
       </div>
 
       {/* Bottom Nav */}

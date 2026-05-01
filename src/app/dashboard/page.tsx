@@ -14,10 +14,11 @@ import {
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, Settings, BarChart3,
-  Dumbbell, Target, Plus
+  Dumbbell, Target, Plus, Trash2
 } from "lucide-react";
 import Link from "next/link";
 import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
+import { useToast } from "@/hooks/use-toast";
 
 interface WorkoutSession {
   id: string;
@@ -33,6 +34,7 @@ interface WorkoutSession {
 }
 
 export default function Dashboard() {
+  const { toast } = useToast();
   const [profile, setProfile] = useState<any>(null);
   const [waterIntake, setWaterIntake] = useState(1.2);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
@@ -46,6 +48,18 @@ export default function Dashboard() {
     const savedSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
     setSessions(savedSessions);
   }, []);
+
+  const resetData = () => {
+    if (confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
+      localStorage.removeItem("fitforge_sessions");
+      setSessions([]);
+      setWaterIntake(0);
+      toast({
+        title: "Activity data reset",
+        description: "Your local history has been cleared.",
+      });
+    }
+  };
 
   if (!profile) return null;
 
@@ -62,7 +76,7 @@ export default function Dashboard() {
     return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
   });
 
-  const chartData = sessions.slice(0, 7).reverse().map(s => ({
+  const chartData = [...sessions].slice(0, 7).reverse().map(s => ({
     name: new Date(s.date).toLocaleDateString('en-US', { weekday: 'short' }),
     steps: s.steps,
     calories: s.calories
@@ -79,8 +93,14 @@ export default function Dashboard() {
           </h1>
         </div>
         <div className="flex gap-3">
-          <Button variant="ghost" size="icon" className="rounded-full bg-white/5 border border-white/10">
-            <Settings className="w-5 h-5" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive"
+            onClick={resetData}
+            title="Reset Daily Stats"
+          >
+            <Trash2 className="w-5 h-5" />
           </Button>
           <div className="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
             <User className="text-primary w-6 h-6" />
@@ -89,7 +109,7 @@ export default function Dashboard() {
       </div>
 
       <div className="px-6 space-y-6">
-        {/* Quick Stats Grid - Now Workout Based */}
+        {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
@@ -165,7 +185,7 @@ export default function Dashboard() {
           </GlassCard>
         </div>
 
-        {/* Weekly Activity Chart - Now Workout Based */}
+        {/* Weekly Activity Chart */}
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
