@@ -103,14 +103,13 @@ export default function WorkoutPlanPage() {
           <button
             key={day}
             onClick={() => setSelectedDay(day)}
-            className={`flex flex-col items-center justify-center min-w-[64px] h-20 rounded-2xl transition-all duration-300 border ${
+            className={`flex items-center justify-center min-w-[72px] h-12 rounded-2xl transition-all duration-300 border ${
               selectedDay === day 
                 ? "bg-primary border-primary shadow-lg shadow-primary/30" 
                 : "bg-white/5 border-white/10 text-muted-foreground"
             }`}
           >
-            <span className="text-[10px] font-bold uppercase mb-1">{day.slice(0, 3)}</span>
-            <span className="text-xl font-bold">{day === "Monday" ? "12" : "13"}</span>
+            <span className="text-xs font-bold uppercase tracking-tight">{day.slice(0, 3)}</span>
           </button>
         ))}
       </div>
