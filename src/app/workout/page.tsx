@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import { 
   ChevronRight, Calendar, Dumbbell, Sparkles, 
   CheckCircle2, Clock, Zap, ArrowLeft, BarChart3, Activity
@@ -44,6 +45,7 @@ const STATIC_PLANS: Record<string, DailyPlan[]> = {
 };
 
 export default function WorkoutPlanPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<DailyPlan[] | null>(null);
   const [selectedDay, setSelectedDay] = useState("Monday");
@@ -68,6 +70,13 @@ export default function WorkoutPlanPage() {
   }, []);
 
   const currentRoutine = plan?.find(d => d.day === selectedDay);
+
+  const handleStartWorkout = () => {
+    if (currentRoutine) {
+      localStorage.setItem("activeSession", JSON.stringify(currentRoutine));
+      router.push("/workout/session");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -148,9 +157,14 @@ export default function WorkoutPlanPage() {
           </>
         ) : null}
         
-        <Button className="w-full rounded-full py-6 h-auto text-lg font-bold shadow-xl shadow-primary/20">
-          Start Workout Session
-        </Button>
+        {currentRoutine && currentRoutine.exercises.length > 0 && (
+          <Button 
+            onClick={handleStartWorkout}
+            className="w-full rounded-full py-6 h-auto text-lg font-bold shadow-xl shadow-primary/20"
+          >
+            Start Workout Session
+          </Button>
+        )}
       </div>
 
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
