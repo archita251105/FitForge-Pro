@@ -8,7 +8,8 @@ import { Progress } from "@/components/ui/progress";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
-  Dumbbell, Target, Plus, Trash2, LogOut, Scissors
+  Dumbbell, Target, Plus, Trash2, LogOut, Scissors,
+  Settings
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,12 +51,6 @@ export default function Dashboard() {
       const savedProfile = localStorage.getItem(`userProfile_${user.uid}`);
       if (savedProfile) {
         setProfile(JSON.parse(savedProfile));
-      } else {
-        // Fallback or redirect to onboarding if no profile found
-        const legacyProfile = localStorage.getItem("userProfile");
-        if (legacyProfile) {
-          setProfile(JSON.parse(legacyProfile));
-        }
       }
 
       const savedSessions = JSON.parse(localStorage.getItem(`fitforge_sessions_${user.uid}`) || "[]");
@@ -68,38 +63,11 @@ export default function Dashboard() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      router.push("/");
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Logout Error",
-        description: "Failed to sign out. Please try again.",
-      });
-    }
-  };
-
   const updateWater = (amount: number) => {
     if (!user) return;
     const newAmount = Math.max(0, waterIntake + amount);
     setWaterIntake(newAmount);
     localStorage.setItem(`fitforge_water_${user.uid}`, newAmount.toString());
-  };
-
-  const resetData = () => {
-    if (!user) return;
-    if (window.confirm("This will clear all your workout history and hydration data. Your profile will be kept. Continue?")) {
-      localStorage.removeItem(`fitforge_sessions_${user.uid}`);
-      localStorage.removeItem(`fitforge_water_${user.uid}`);
-      setSessions([]);
-      setWaterIntake(0);
-      toast({
-        title: "Activity data reset",
-        description: "Your local history has been cleared.",
-      });
-    }
   };
 
   const getBodyFatCategory = (bf: number, gender: string) => {
@@ -155,24 +123,16 @@ export default function Dashboard() {
           </h1>
         </div>
         <div className="flex gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive transition-colors"
-            onClick={handleLogout}
-            title="Logout"
-          >
-            <LogOut className="w-5 h-5" />
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-destructive transition-colors"
-            onClick={resetData}
-            title="Reset All Data"
-          >
-            <Trash2 className="w-5 h-5" />
-          </Button>
+          <Link href="/settings">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full bg-white/5 border border-white/10 text-muted-foreground hover:text-primary transition-colors"
+              title="Settings"
+            >
+              <Settings className="w-5 h-5" />
+            </Button>
+          </Link>
           <div className="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
             <User className="text-primary w-6 h-6" />
           </div>
