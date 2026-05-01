@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   X, Timer, CheckCircle2, ChevronRight, 
-  Dumbbell, Play, Pause, RotateCcw
+  Dumbbell, Play, Pause, RotateCcw, Footprints, Flame
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Exercise {
   name: string;
@@ -24,11 +27,17 @@ interface Routine {
 
 export default function WorkoutSessionPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [isActive, setIsActive] = useState(true);
   const [completedSets, setCompletedSets] = useState<boolean[]>([]);
+  const [gymSteps, setGymSteps] = useState<string>("");
+  
+  // Total stats for the final report
+  const [totalCompletedSets, setTotalCompletedSets] = useState(0);
+  const [totalPlannedSets, setTotalPlannedSets] = useState(0);
 
   useEffect(() => {
     const data = localStorage.getItem("activeSession");
@@ -39,7 +48,15 @@ export default function WorkoutSessionPage() {
     const parsed = JSON.parse(data);
     setRoutine(parsed);
     
-    // Initialize completed sets based on first exercise
+    // Calculate total planned sets for the whole routine
+    let total = 0;
+    parsed.exercises.forEach((ex: Exercise) => {
+      const match = ex.sets.match(/\d+/);
+      total += match ? parseInt(match[0]) : 3;
+    });
+    setTotalPlannedSets(total);
+
+    // Initialize current exercise sets
     if (parsed.exercises[0]) {
       const setMatch = parsed.exercises[0].sets.match(/\d+/);
       const setCount = setMatch ? parseInt(setMatch[0]) : 3;
@@ -66,32 +83,79 @@ export default function WorkoutSessionPage() {
   };
 
   const currentExercise = routine?.exercises[currentIndex];
-  const progress = routine ? ((currentIndex) / routine.exercises.length) * 100 : 0;
+  const allSetsDone = completedSets.length > 0 && completedSets.every(s => s);
+  
+  // Progress is (previous exercises sets + current completed sets) / total planned sets
+  const progress = totalPlannedSets > 0 ? (totalCompletedSets / totalPlannedSets) * 100 : 0;
 
   const handleToggleSet = (idx: number) => {
     const newSets = [...completedSets];
+    const wasCompleted = newSets[idx];
     newSets[idx] = !newSets[idx];
     setCompletedSets(newSets);
+    
+    // Update total completed sets
+    setTotalCompletedSets(prev => wasCompleted ? prev - 1 : prev + 1);
   };
 
   const handleNext = () => {
-    if (!routine) return;
+    if (!routine || !allSetsDone) return;
     if (currentIndex < routine.exercises.length - 1) {
       const nextIdx = currentIndex + 1;
       setCurrentIndex(nextIdx);
-      // Reset sets for next exercise
+      // Initialize sets for next exercise
       const setMatch = routine.exercises[nextIdx].sets.match(/\d+/);
       const setCount = setMatch ? parseInt(setMatch[0]) : 3;
       setCompletedSets(new Array(setCount).fill(false));
     }
   };
 
+  const handleCancel = () => {
+    if (confirm("Cancel session? Your progress for this workout will not be saved.")) {
+      localStorage.removeItem("activeSession");
+      router.push("/workout");
+    }
+  };
+
   const handleFinish = () => {
+    if (!routine || !allSetsDone) return;
+
+    // Calculate metrics
+    const durationMinutes = Math.floor(seconds / 60);
+    const calories = Math.floor((durationMinutes * 4.5) + (totalCompletedSets * 2));
+    const steps = parseInt(gymSteps) || 0;
+    const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
+
+    const sessionData = {
+      id: crypto.randomUUID(),
+      date: new Date().toISOString(),
+      name: routine.focus,
+      completedSets: totalCompletedSets,
+      totalSets: totalPlannedSets,
+      durationMinutes,
+      steps,
+      calories,
+      completionPercentage,
+      status: "completed"
+    };
+
+    // Save to localStorage
+    const existingSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
+    localStorage.setItem("fitforge_sessions", JSON.stringify([sessionData, ...existingSessions]));
+    
     localStorage.removeItem("activeSession");
+    
+    toast({
+      title: "Workout saved successfully",
+      description: `Burned ${calories} kcal and tracked ${steps} steps.`,
+    });
+
     router.push("/dashboard");
   };
 
   if (!routine || !currentExercise) return null;
+
+  const isLastExercise = currentIndex === routine.exercises.length - 1;
 
   return (
     <div className="min-h-screen bg-background p-6 flex flex-col">
@@ -101,11 +165,7 @@ export default function WorkoutSessionPage() {
           variant="ghost" 
           size="icon" 
           className="rounded-full bg-white/5"
-          onClick={() => {
-            if (confirm("End session? Progress will be lost.")) {
-              router.push("/workout");
-            }
-          }}
+          onClick={handleCancel}
         >
           <X className="w-5 h-5" />
         </Button>
@@ -113,19 +173,18 @@ export default function WorkoutSessionPage() {
           <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Active Session</p>
           <h1 className="text-sm font-bold">{routine.focus}</h1>
         </div>
-        <div className="w-10 h-10" /> {/* Spacer */}
+        <div className="w-10 h-10" />
       </div>
 
       {/* Progress */}
       <div className="mb-8 space-y-2">
         <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <span>Progress</span>
+          <span>Overall Effort</span>
           <span>{Math.round(progress)}%</span>
         </div>
         <Progress value={progress} className="h-1.5 bg-white/5" />
       </div>
 
-      {/* Timer & Main Exercise Card */}
       <div className="flex-1 space-y-6">
         <GlassCard className="p-8 text-center flex flex-col items-center justify-center space-y-4">
           <div className="p-4 bg-primary/10 rounded-full border border-primary/20">
@@ -171,25 +230,46 @@ export default function WorkoutSessionPage() {
             ))}
           </div>
         </div>
+
+        {isLastExercise && allSetsDone && (
+          <GlassCard className="p-6 space-y-4 bg-primary/5 border-primary/10">
+            <div className="flex items-center gap-2 mb-2">
+              <Footprints className="w-4 h-4 text-primary" />
+              <Label className="text-xs font-bold uppercase">Gym Steps Taken</Label>
+            </div>
+            <Input 
+              type="number"
+              placeholder="e.g. 500"
+              value={gymSteps}
+              onChange={(e) => setGymSteps(e.target.value.replace(/\D/g, ""))}
+              className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+            />
+            <p className="text-[10px] text-muted-foreground italic">Enter steps only from this session</p>
+          </GlassCard>
+        )}
       </div>
 
-      {/* Footer Controls */}
-      <div className="mt-8 pt-6 border-t border-white/5 flex gap-4">
-        {currentIndex < routine.exercises.length - 1 ? (
+      <div className="mt-8 pt-6 border-t border-white/5 flex flex-col gap-3">
+        {!isLastExercise ? (
           <Button 
-            className="flex-1 rounded-full h-14 font-bold text-lg shadow-xl shadow-primary/20"
+            className="w-full rounded-full h-14 font-bold text-lg shadow-xl shadow-primary/20 disabled:opacity-50"
             onClick={handleNext}
+            disabled={!allSetsDone}
           >
             Next Exercise <ChevronRight className="ml-2 w-5 h-5" />
           </Button>
         ) : (
           <Button 
-            className="flex-1 rounded-full h-14 font-bold text-lg bg-green-500 hover:bg-green-600 shadow-xl shadow-green-500/20"
+            className="w-full rounded-full h-14 font-bold text-lg bg-green-500 hover:bg-green-600 shadow-xl shadow-green-500/20 disabled:opacity-50"
             onClick={handleFinish}
+            disabled={!allSetsDone}
           >
             Finish Workout <CheckCircle2 className="ml-2 w-5 h-5" />
           </Button>
         )}
+        <Button variant="ghost" className="text-muted-foreground hover:text-white" onClick={handleCancel}>
+          Cancel Session
+        </Button>
       </div>
     </div>
   );

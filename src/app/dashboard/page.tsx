@@ -17,31 +17,56 @@ import {
   Dumbbell, Target, Plus
 } from "lucide-react";
 import Link from "next/link";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
 
-const weeklyData = [
-  { name: "Mon", steps: 8400, kcal: 2100 },
-  { name: "Tue", steps: 9200, kcal: 2300 },
-  { name: "Wed", steps: 11000, kcal: 2500 },
-  { name: "Thu", steps: 7800, kcal: 1900 },
-  { name: "Fri", steps: 12500, kcal: 2800 },
-  { name: "Sat", steps: 14000, kcal: 3100 },
-  { name: "Sun", steps: 6000, kcal: 1800 },
-];
+interface WorkoutSession {
+  id: string;
+  date: string;
+  name: string;
+  completedSets: number;
+  totalSets: number;
+  durationMinutes: number;
+  steps: number;
+  calories: number;
+  completionPercentage: number;
+  status: string;
+}
 
 export default function Dashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [waterIntake, setWaterIntake] = useState(1.2);
+  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
     const saved = localStorage.getItem("userProfile");
     if (saved) {
       setProfile(JSON.parse(saved));
     }
+
+    const savedSessions = JSON.parse(localStorage.getItem("fitforge_sessions") || "[]");
+    setSessions(savedSessions);
   }, []);
 
   if (!profile) return null;
+
+  // Compute Today's Stats
+  const today = new Date().toDateString();
+  const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === today);
+  const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
+  const todaySteps = todaySessions.reduce((acc, s) => acc + s.steps, 0);
+  
+  // Weekly Stats
+  const last7Days = sessions.filter(s => {
+    const date = new Date(s.date);
+    const now = new Date();
+    return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
+  });
+
+  const chartData = sessions.slice(0, 7).reverse().map(s => ({
+    name: new Date(s.date).toLocaleDateString('en-US', { weekday: 'short' }),
+    steps: s.steps,
+    calories: s.calories
+  }));
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -64,26 +89,24 @@ export default function Dashboard() {
       </div>
 
       <div className="px-6 space-y-6">
-        {/* Quick Stats Grid */}
+        {/* Quick Stats Grid - Now Workout Based */}
         <div className="grid grid-cols-2 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-primary/20 rounded-lg"><Footprints className="text-primary w-4 h-4" /></div>
-              <span className="text-xs text-muted-foreground">Steps</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Gym Steps</span>
             </div>
-            <p className="text-xl font-bold">10,245</p>
-            <Progress value={85} className="h-1 bg-white/5" />
-            <p className="text-[10px] text-muted-foreground">85% of daily goal</p>
+            <p className="text-xl font-bold">{todaySteps}</p>
+            <p className="text-[10px] text-muted-foreground">From today's session</p>
           </GlassCard>
           
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-accent/20 rounded-lg"><Flame className="text-accent w-4 h-4" /></div>
-              <span className="text-xs text-muted-foreground">Calories</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Kcal Burned</span>
             </div>
-            <p className="text-xl font-bold">1,420</p>
-            <Progress value={60} className="h-1 bg-white/5" />
-            <p className="text-[10px] text-muted-foreground">Goal: 2,400 kcal</p>
+            <p className="text-xl font-bold">{todayCalories}</p>
+            <p className="text-[10px] text-muted-foreground">From workout activity</p>
           </GlassCard>
         </div>
 
@@ -91,90 +114,90 @@ export default function Dashboard() {
         <Link href="/workout">
           <GlassCard className="bg-gradient-to-br from-primary/30 to-background/50 border-primary/20 p-6 flex justify-between items-center group">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary text-[10px] font-bold uppercase tracking-widest">Today's Session</div>
-              <h2 className="text-2xl font-bold">Push Day + Cardio</h2>
-              <p className="text-sm text-muted-foreground">6 Exercises • 45-60 mins</p>
+              <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary text-[10px] font-bold uppercase tracking-widest text-white">Daily Training</div>
+              <h2 className="text-2xl font-bold">New Session Available</h2>
+              <p className="text-sm text-muted-foreground">Click to start your custom plan</p>
             </div>
             <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-primary/20">
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-6 h-6 text-white" />
             </div>
           </GlassCard>
         </Link>
 
-        {/* BMI & Goal Summary */}
+        {/* Completion Summary */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <GlassCard className="p-6">
-            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-4">Body Composition</h3>
+            <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Training Frequency</h3>
             <div className="flex items-end justify-between mb-4">
               <div>
-                <p className="text-xs text-muted-foreground">Current BMI</p>
-                <p className="text-3xl font-black text-primary">{profile.bmi}</p>
+                <p className="text-xs text-muted-foreground">Completed Sessions</p>
+                <p className="text-3xl font-black text-primary">{sessions.length}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">Current Weight</p>
-                <p className="text-xl font-bold">{profile.weight} kg</p>
+                <p className="text-xs text-muted-foreground">This Week</p>
+                <p className="text-xl font-bold">{last7Days.length}</p>
               </div>
             </div>
             <div className="flex gap-1 h-2 mb-2">
-              <div className="flex-1 bg-blue-500/50 rounded-full" title="Underweight" />
-              <div className="flex-[1.5] bg-green-500 rounded-full" title="Normal" />
-              <div className="flex-1 bg-yellow-500/50 rounded-full" title="Overweight" />
-              <div className="flex-1 bg-red-500/50 rounded-full" title="Obese" />
+              {[...Array(7)].map((_, i) => (
+                <div 
+                  key={i} 
+                  className={`flex-1 rounded-full ${i < last7Days.length ? 'bg-primary' : 'bg-white/5'}`} 
+                />
+              ))}
             </div>
-            <p className="text-xs text-muted-foreground text-center">Your weight is in the healthy range.</p>
+            <p className="text-[10px] text-muted-foreground text-center">Track your consistency locally.</p>
           </GlassCard>
 
           <GlassCard className="p-6">
-            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-4">Primary Goal</h3>
+            <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Current Focus</h3>
             <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-12 rounded-2xl bg-accent/20 flex items-center justify-center">
                 <Target className="text-accent w-6 h-6" />
               </div>
               <div>
                 <p className="font-bold text-lg">{profile.finalGoal}</p>
-                <p className="text-xs text-muted-foreground">Targeting 75kg in 12 weeks</p>
+                <p className="text-xs text-muted-foreground">Personal goal set</p>
               </div>
             </div>
-            <Progress value={24} className="h-2 mb-2" />
-            <p className="text-[10px] text-muted-foreground text-right">2.4kg to go</p>
+            <Progress value={Math.min(100, (sessions.length / 24) * 100)} className="h-2 mb-2" />
+            <p className="text-[10px] text-muted-foreground text-right">{sessions.length}/24 Milestone</p>
           </GlassCard>
         </div>
 
-        {/* Weekly Activity Chart */}
+        {/* Weekly Activity Chart - Now Workout Based */}
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Activity Analysis</h3>
-            <Select defaultValue="week">
-              <SelectTrigger className="w-[120px] h-8 text-xs bg-white/5 border-white/10">
-                <SelectValue placeholder="Period" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="week">Weekly</SelectItem>
-                <SelectItem value="month">Monthly</SelectItem>
-              </SelectContent>
-            </Select>
+            <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal vs Steps</div>
           </div>
           <div className="h-[200px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyData}>
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
-                />
-                <Bar 
-                  dataKey="steps" 
-                  fill="hsl(var(--primary))" 
-                  radius={[4, 4, 0, 0]} 
-                  barSize={16}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {chartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData}>
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
+                  />
+                  <Bar 
+                    dataKey="calories" 
+                    fill="hsl(var(--primary))" 
+                    radius={[4, 4, 0, 0]} 
+                    barSize={16}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center border border-dashed border-white/10 rounded-2xl text-muted-foreground text-xs italic">
+                No session data yet. Start your first workout!
+              </div>
+            )}
           </div>
         </GlassCard>
 
-        {/* Water & Logs */}
+        {/* Water & Streak */}
         <div className="grid grid-cols-2 gap-4">
            <GlassCard className="p-4 relative overflow-hidden">
               <div className="flex justify-between items-start mb-4">
@@ -184,17 +207,17 @@ export default function Dashboard() {
                 </Button>
               </div>
               <p className="text-2xl font-bold">{waterIntake.toFixed(1)}L</p>
-              <p className="text-xs text-muted-foreground">Daily hydration</p>
-              <div className="absolute bottom-0 left-0 h-1 bg-blue-500 transition-all duration-500" style={{ width: `${(waterIntake / 3) * 100}%` }} />
+              <p className="text-[10px] text-muted-foreground uppercase font-bold">Daily Hydration</p>
+              <div className="absolute bottom-0 left-0 h-1 bg-blue-500 transition-all duration-500" style={{ width: `${Math.min(100, (waterIntake / 3) * 100)}%` }} />
            </GlassCard>
            
            <GlassCard className="p-4">
               <div className="p-2 bg-orange-500/20 rounded-xl w-fit mb-4"><Zap className="text-orange-400 w-5 h-5" /></div>
-              <p className="text-2xl font-bold">14</p>
-              <p className="text-xs text-muted-foreground">Current Streak</p>
+              <p className="text-2xl font-bold">{last7Days.length}</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold">Weekly Streak</p>
               <div className="mt-2 flex gap-0.5">
                 {[1,2,3,4,5,6,7].map(d => (
-                  <div key={d} className={`h-1 flex-1 rounded-full ${d <= 5 ? 'bg-orange-500' : 'bg-white/5'}`} />
+                  <div key={d} className={`h-1 flex-1 rounded-full ${d <= last7Days.length ? 'bg-orange-500' : 'bg-white/5'}`} />
                 ))}
               </div>
            </GlassCard>
