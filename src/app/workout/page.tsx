@@ -5,44 +5,72 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { 
   ChevronRight, Calendar, Dumbbell, Sparkles, 
-  CheckCircle2, Clock, Zap, ArrowLeft, BarChart3
+  CheckCircle2, Clock, Zap, ArrowLeft, BarChart3, Activity
 } from "lucide-react";
 import Link from "next/link";
-import { generatePersonalizedWorkoutPlan, type GenerateWorkoutPlanOutput } from "@/ai/flows/generate-personalized-workout-plan-flow";
+
+interface Exercise {
+  name: string;
+  sets: string;
+  reps: string;
+  notes?: string;
+}
+
+interface DailyPlan {
+  day: string;
+  focus: string;
+  exercises: Exercise[];
+}
+
+const STATIC_PLANS: Record<string, DailyPlan[]> = {
+  "Fat Loss": [
+    { day: "Monday", focus: "Push + Cardio", exercises: [{ name: "Incline Bench Press", sets: "3 sets", reps: "12 reps" }, { name: "Overhead Press", sets: "3 sets", reps: "10 reps" }, { name: "Cardio", sets: "20 min", reps: "Moderate" }] },
+    { day: "Tuesday", focus: "Legs", exercises: [{ name: "Barbell Squat", sets: "3 sets", reps: "12 reps" }, { name: "Leg Press", sets: "3 sets", reps: "15 reps" }] },
+    { day: "Wednesday", focus: "Pull + HIIT", exercises: [{ name: "Lat Pulldown", sets: "3 sets", reps: "12 reps" }, { name: "Barbell Row", sets: "3 sets", reps: "10 reps" }] },
+    { day: "Thursday", focus: "Core + Cardio", exercises: [{ name: "Plank", sets: "3 sets", reps: "60 sec" }] },
+    { day: "Friday", focus: "Full Body", exercises: [{ name: "Deadlift", sets: "3 sets", reps: "8 reps" }] },
+    { day: "Saturday", focus: "Walking/Running", exercises: [{ name: "Active Recovery", sets: "30 min", reps: "Easy" }] },
+    { day: "Sunday", focus: "Rest", exercises: [] },
+  ],
+  "Muscle Gain": [
+    { day: "Monday", focus: "Push Day", exercises: [{ name: "Flat Bench Press", sets: "4 sets", reps: "8-12 reps" }, { name: "Incline DB Press", sets: "3 sets", reps: "10-12 reps" }, { name: "Lateral Raises", sets: "4 sets", reps: "15 reps" }] },
+    { day: "Tuesday", focus: "Pull Day", exercises: [{ name: "Weighted Pull Ups", sets: "4 sets", reps: "8-10 reps" }, { name: "Seated Cable Row", sets: "3 sets", reps: "12 reps" }, { name: "Hammer Curls", sets: "3 sets", reps: "12 reps" }] },
+    { day: "Wednesday", focus: "Legs", exercises: [{ name: "Squats", sets: "4 sets", reps: "8-10 reps" }, { name: "Romanian Deadlift", sets: "3 sets", reps: "12 reps" }] },
+    { day: "Thursday", focus: "Rest", exercises: [] },
+    { day: "Friday", focus: "Upper Body", exercises: [{ name: "Dips", sets: "3 sets", reps: "Failure" }] },
+    { day: "Saturday", focus: "Lower Body", exercises: [{ name: "Bulgarian Split Squats", sets: "3 sets", reps: "12 reps" }] },
+    { day: "Sunday", focus: "Rest", exercises: [] },
+  ],
+};
 
 export default function WorkoutPlanPage() {
   const [loading, setLoading] = useState(true);
-  const [plan, setPlan] = useState<GenerateWorkoutPlanOutput | null>(null);
+  const [plan, setPlan] = useState<DailyPlan[] | null>(null);
   const [selectedDay, setSelectedDay] = useState("Monday");
 
   useEffect(() => {
-    const fetchPlan = async () => {
-      const profileStr = localStorage.getItem("userProfile");
-      if (!profileStr) return;
-      
-      const profile = JSON.parse(profileStr);
-      try {
-        const result = await generatePersonalizedWorkoutPlan({
-          fitnessGoal: profile.finalGoal as any,
-          experienceLevel: profile.experienceLevel as any,
-          activityLevel: "Moderately Active" // Map appropriately
-        });
-        setPlan(result);
-      } catch (e) {
-        console.error("Plan generation failed", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPlan();
+    const profileStr = localStorage.getItem("userProfile");
+    if (!profileStr) {
+      setLoading(false);
+      return;
+    }
+    
+    const profile = JSON.parse(profileStr);
+    const goal = profile.finalGoal || "Muscle Gain";
+    
+    // Select the plan based on the goal
+    const result = STATIC_PLANS[goal as keyof typeof STATIC_PLANS] || STATIC_PLANS["Muscle Gain"];
+    
+    setTimeout(() => {
+      setPlan(result);
+      setLoading(false);
+    }, 500);
   }, []);
 
   const currentRoutine = plan?.find(d => d.day === selectedDay);
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
       <div className="pt-8 px-6 mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/dashboard">
@@ -66,7 +94,7 @@ export default function WorkoutPlanPage() {
             }`}
           >
             <span className="text-[10px] font-bold uppercase mb-1">{day.slice(0, 3)}</span>
-            <span className="text-xl font-bold">{day === "Monday" ? "12" : day === "Tuesday" ? "13" : "14"}</span>
+            <span className="text-xl font-bold">{day === "Monday" ? "12" : "13"}</span>
           </button>
         ))}
       </div>
@@ -89,7 +117,7 @@ export default function WorkoutPlanPage() {
                 </div>
               </div>
               <h2 className="text-2xl font-bold mb-1">{currentRoutine.focus}</h2>
-              <p className="text-muted-foreground text-sm">Personalized session tailored for {selectedDay}</p>
+              <p className="text-muted-foreground text-sm">Session tailored for {selectedDay}</p>
             </GlassCard>
 
             <div className="space-y-4">
@@ -104,7 +132,6 @@ export default function WorkoutPlanPage() {
                       <div>
                         <h4 className="font-bold">{ex.name}</h4>
                         <p className="text-xs text-muted-foreground">{ex.sets} • {ex.reps}</p>
-                        {ex.notes && <p className="text-[10px] text-primary/70 mt-1 italic">{ex.notes}</p>}
                       </div>
                     </div>
                     <Button size="icon" variant="ghost" className="rounded-full bg-white/5 text-muted-foreground hover:text-green-400">
@@ -126,7 +153,6 @@ export default function WorkoutPlanPage() {
         </Button>
       </div>
 
-      {/* Navigation */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
         <div className="flex justify-between items-center max-w-lg mx-auto">
           <Link href="/dashboard" className="flex flex-col items-center gap-1 text-muted-foreground">

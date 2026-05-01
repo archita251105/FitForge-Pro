@@ -8,8 +8,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GlassCard } from "@/components/ui/glass-card";
-import { ChevronRight, ChevronLeft, Check, Sparkles, Activity, Weight, Ruler } from "lucide-react";
-import { generateFitnessGoalRecommendation, type GenerateFitnessGoalRecommendationInput } from "@/ai/flows/generate-fitness-goal-recommendation";
+import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap } from "lucide-react";
 
 type OnboardingStep = "profile" | "metrics" | "assessment" | "goal";
 
@@ -42,37 +41,33 @@ export default function OnboardingPage() {
     return parseFloat((weightKg / (heightM * heightM)).toFixed(1));
   };
 
-  const runAssessment = async () => {
+  const runAssessment = () => {
     setLoading(true);
-    const bmi = calculateBMI();
-    
-    const input: GenerateFitnessGoalRecommendationInput = {
-      heightCm: Number(formData.height),
-      weightKg: Number(formData.weight),
-      activityLevel: formData.activityLevel as any,
-      bmi: bmi,
-      isUnderweight: bmi < 18.5,
-      isNormalWeight: bmi >= 18.5 && bmi < 25,
-      isOverweight: bmi >= 25,
-    };
+    // Simulate a brief calculation delay for UX
+    setTimeout(() => {
+      const bmi = calculateBMI();
+      let suggested = "Muscle Gain";
+      let rationale = "Your BMI is in the normal range. Focusing on building muscle will improve your metabolic health and body composition.";
 
-    try {
-      const result = await generateFitnessGoalRecommendation(input);
+      if (bmi < 18.5) {
+        suggested = "Weight Gain";
+        rationale = "Your BMI indicates you are underweight. We recommend a focus on healthy weight gain through nutrition and strength training.";
+      } else if (bmi >= 25) {
+        suggested = "Fat Loss";
+        rationale = "Your BMI indicates you are in the overweight category. A focus on fat loss will help reach a healthier weight range.";
+      }
+
       updateFormData({ 
-        suggestedGoal: result.suggestedGoal, 
-        rationale: result.rationale,
-        finalGoal: result.suggestedGoal
+        suggestedGoal: suggested, 
+        rationale: rationale,
+        finalGoal: suggested
       });
       setStep("assessment");
-    } catch (error) {
-      console.error("Assessment failed", error);
-    } finally {
       setLoading(false);
-    }
+    }, 800);
   };
 
   const handleFinish = () => {
-    // Save to local storage for demo purposes
     localStorage.setItem("userProfile", JSON.stringify({
       ...formData,
       bmi: calculateBMI(),
@@ -82,12 +77,10 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col p-6 items-center justify-center relative overflow-hidden">
-      {/* Background blobs */}
       <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-primary/10 blur-[100px] rounded-full" />
       <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-accent/10 blur-[100px] rounded-full" />
 
       <div className="w-full max-w-lg z-10">
-        {/* Step Indicators */}
         <div className="flex gap-2 mb-8 justify-center">
           {["profile", "metrics", "assessment", "goal"].map((s, idx) => (
             <div 
@@ -231,10 +224,10 @@ export default function OnboardingPage() {
           <div className="space-y-6 animate-in zoom-in duration-500">
             <div className="text-center">
               <div className="w-20 h-20 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center mx-auto mb-6">
-                <Sparkles className="text-primary w-10 h-10 animate-pulse" />
+                <Zap className="text-primary w-10 h-10 animate-pulse" />
               </div>
               <h1 className="text-3xl font-bold mb-2">Assessment Results</h1>
-              <p className="text-muted-foreground">Our AI engine has analyzed your stats.</p>
+              <p className="text-muted-foreground">Our intelligent system has analyzed your stats.</p>
             </div>
             
             <GlassCard className="space-y-6">

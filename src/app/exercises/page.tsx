@@ -31,7 +31,6 @@ export default function ExerciseLibrary() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      {/* Sticky Header */}
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-white/5 pt-8 pb-4">
         <div className="px-6 mb-4">
           <h1 className="text-3xl font-bold font-headline mb-4">Exercise Library</h1>
@@ -46,7 +45,6 @@ export default function ExerciseLibrary() {
           </div>
         </div>
 
-        {/* Categories Scroller */}
         <div className="px-6 no-scrollbar flex gap-2 overflow-x-auto pb-2">
           {mainCategories.map((cat) => (
             <Button 
@@ -105,7 +103,6 @@ export default function ExerciseLibrary() {
         )}
       </div>
 
-      {/* Navigation */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
         <div className="flex justify-between items-center max-w-lg mx-auto">
           <Link href="/dashboard" className="flex flex-col items-center gap-1 text-muted-foreground">
@@ -139,7 +136,6 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
           alt={exercise.name} 
           fill 
           className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-70 group-hover:opacity-100" 
-          data-ai-hint={exercise.imageHint}
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge variant="secondary" className="bg-black/60 backdrop-blur-md border-white/10 text-[10px] font-bold uppercase tracking-wider">
