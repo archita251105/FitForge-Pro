@@ -20,6 +20,15 @@ import { EXERCISES, type Exercise } from "@/lib/exercises";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
+const exerciseImageMap: Record<string, string> = {
+  "Side Lunge": "/exercises/sidelunge.jpg",
+  "Sumo Squat": "/exercises/sumosquat.jpg",
+  "Hip Adduction Machine": "/exercises/hipadductionmachine.jpg",
+  "Sumo Deadlift": "/exercises/sumodeadlift.jpg",
+  "Glute Bridge": "/exercises/glutebridge.jpg",
+  "Hip Thrust": "/exercises/hipthrust.jpg"
+};
+
 export default function ExerciseLibrary() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -141,6 +150,7 @@ export default function ExerciseLibrary() {
 
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const [imageError, setImageError] = useState(false);
+  const imageUrl = exerciseImageMap[exercise.name] || exercise.imageUrl || "/exercises/default-gym.jpg";
 
   return (
     <Dialog>
@@ -150,7 +160,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             {!imageError ? (
               <>
                 <Image 
-                  src={exercise.imageUrl} 
+                  src={imageUrl} 
                   alt={exercise.name} 
                   width={800}
                   height={600}
@@ -209,7 +219,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
           {!imageError ? (
             <div className="relative w-full h-full min-h-[500px]">
               <Image
-                src={exercise.imageUrl}
+                src={imageUrl}
                 alt={exercise.name}
                 fill
                 className="object-contain"
