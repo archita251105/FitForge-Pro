@@ -74,7 +74,7 @@
     },
     {
       "id": "triceps-pushdown",
-      "description": "Triceps rope xpushdown",
+      "description": "Triceps rope pushdown",
       "imageUrl": "https://picsum.photos/seed/tricep99/800/600",
       "imageHint": "triceps pushdown"
     },
@@ -101,6 +101,42 @@
       "description": "Chest or tricep dips",
       "imageUrl": "https://picsum.photos/seed/dips99/800/600",
       "imageHint": "dips gym"
+    },
+    {
+      "id": "sidelunge",
+      "description": "Side Lunge",
+      "imageUrl": "/exercises/sidelunge.jpg",
+      "imageHint": "side lunge exercise"
+    },
+    {
+      "id": "sumosquat",
+      "description": "Sumo Squat",
+      "imageUrl": "/exercises/sumosquat.jpg",
+      "imageHint": "sumo squat exercise"
+    },
+    {
+      "id": "hipadduction",
+      "description": "Hip Adduction Machine",
+      "imageUrl": "/exercises/hipadductionmachine.jpg",
+      "imageHint": "hip adduction machine"
+    },
+    {
+      "id": "sumodeadlift",
+      "description": "Sumo Deadlift",
+      "imageUrl": "/exercises/sumodeadlift.jpg",
+      "imageHint": "sumo deadlift"
+    },
+    {
+      "id": "glutebridge",
+      "description": "Glute Bridge",
+      "imageUrl": "/exercises/glutebridge.jpg",
+      "imageHint": "glute bridge exercise"
+    },
+    {
+      "id": "hipthrust",
+      "description": "Hip Thrust",
+      "imageUrl": "/exercises/hipthrust.jpg",
+      "imageHint": "hip thrust exercise"
     }
   ]
 }

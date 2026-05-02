@@ -20,6 +20,7 @@ import { EXERCISES, type Exercise } from "@/lib/exercises";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
+// Explicit mapping for specific exercises to ensure local assets are used
 const exerciseImageMap: Record<string, string> = {
   "Side Lunge": "/exercises/sidelunge.jpg",
   "Sumo Squat": "/exercises/sumosquat.jpg",
@@ -150,6 +151,8 @@ export default function ExerciseLibrary() {
 
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const [imageError, setImageError] = useState(false);
+  
+  // Use the name-based map for the force-linked images, otherwise fallback to the database path
   const imageUrl = exerciseImageMap[exercise.name] || exercise.imageUrl || "/exercises/default-gym.jpg";
 
   return (
