@@ -15,6 +15,11 @@ const getImageForCategory = (name: string, category: string) => {
   const lowerName = name.toLowerCase();
   const lowerCat = category.toLowerCase();
   
+  // Specific overrides for Romanian Deadlift and Leg Curls to match their IDs in placeholder-images.json
+  if (lowerName.includes('romanian deadlift')) return PlaceHolderImages.find(i => i.id === 'l4');
+  if (lowerName.includes('lying leg curl')) return PlaceHolderImages.find(i => i.id === 'l5');
+  if (lowerName.includes('seated leg curl')) return PlaceHolderImages.find(i => i.id === 'l6');
+
   if (lowerName.includes('squat')) return PlaceHolderImages.find(i => i.id === 'squat');
   if (lowerName.includes('press') && lowerCat === 'legs') return PlaceHolderImages.find(i => i.id === 'leg-press');
   if (lowerName.includes('leg extension')) return PlaceHolderImages.find(i => i.id === 'legextension');
@@ -45,9 +50,9 @@ export const EXERCISES: Exercise[] = [
   { id: 'l1', name: 'Barbell Squat', category: 'Legs', subsection: 'Quads', difficulty: 'Advanced', imageUrl: getImageForCategory('Barbell Squat', 'Legs')?.imageUrl || '', imageHint: 'squat workout' },
   { id: 'l2', name: 'Leg Press', category: 'Legs', subsection: 'Quads', difficulty: 'Intermediate', imageUrl: getImageForCategory('Leg Press', 'Legs')?.imageUrl || '', imageHint: 'leg press' },
   { id: 'l3', name: 'Leg Extension', category: 'Legs', subsection: 'Quads', difficulty: 'Beginner', imageUrl: getImageForCategory('Leg Extension', 'Legs')?.imageUrl || '', imageHint: 'leg extension' },
-  { id: 'l4', name: 'Romanian Deadlift', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Advanced', imageUrl: getImageForCategory('Romanian Deadlift', 'Legs')?.imageUrl || '', imageHint: 'deadlift exercise' },
-  { id: 'l5', name: 'Lying Leg Curl', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Beginner', imageUrl: getImageForCategory('Lying Leg Curl', 'Legs')?.imageUrl || '', imageHint: 'leg curl' },
-  { id: 'l6', name: 'Seated Leg Curl', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Beginner', imageUrl: getImageForCategory('Seated Leg Curl', 'Legs')?.imageUrl || '', imageHint: 'leg curl' },
+  { id: 'l4', name: 'Romanian Deadlift', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Advanced', imageUrl: getImageForCategory('Romanian Deadlift', 'Legs')?.imageUrl || '', imageHint: 'romanian deadlift' },
+  { id: 'l5', name: 'Lying Leg Curl', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Beginner', imageUrl: getImageForCategory('Lying Leg Curl', 'Legs')?.imageUrl || '', imageHint: 'lying leg curl machine' },
+  { id: 'l6', name: 'Seated Leg Curl', category: 'Legs', subsection: 'Hamstrings', difficulty: 'Beginner', imageUrl: getImageForCategory('Seated Leg Curl', 'Legs')?.imageUrl || '', imageHint: 'seated leg curl machine' },
   { id: 'l7', name: 'Hip Thrust', category: 'Legs', subsection: 'Glutes', difficulty: 'Intermediate', imageUrl: getImageForCategory('Hip Thrust', 'Legs')?.imageUrl || '', imageHint: 'hip thrust' },
   { id: 'l8', name: 'Glute Bridge', category: 'Legs', subsection: 'Glutes', difficulty: 'Beginner', imageUrl: getImageForCategory('Glute Bridge', 'Legs')?.imageUrl || '', imageHint: 'glute bridge' },
   { id: 'l9', name: 'Sumo Deadlift', category: 'Legs', subsection: 'Glutes', difficulty: 'Advanced', imageUrl: getImageForCategory('Sumo Deadlift', 'Legs')?.imageUrl || '', imageHint: 'sumo deadlift' },

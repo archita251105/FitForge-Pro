@@ -26,6 +26,24 @@
       "imageHint": "leg extension machine"
     },
     {
+      "id": "l4",
+      "description": "Romanian Deadlift",
+      "imageUrl": "/exercises/romaniandeadlift.jpg",
+      "imageHint": "romanian deadlift"
+    },
+    {
+      "id": "l5",
+      "description": "Lying Leg Curl",
+      "imageUrl": "/exercises/lyinglegcurl.jpg",
+      "imageHint": "lying leg curl machine"
+    },
+    {
+      "id": "l6",
+      "description": "Seated Leg Curl",
+      "imageUrl": "/exercises/seatedlegcurl.jpg",
+      "imageHint": "seated leg curl machine"
+    },
+    {
       "id": "deadlift",
       "description": "Deadlift exercise",
       "imageUrl": "https://picsum.photos/seed/deadlift99/800/600",
@@ -57,7 +75,7 @@
     },
     {
       "id": "triceps-pushdown",
-      "description": "Triceps rope pushdown",
+      "description": "Triceps rope xpushdown",
       "imageUrl": "https://picsum.photos/seed/tricep99/800/600",
       "imageHint": "triceps pushdown"
     },
