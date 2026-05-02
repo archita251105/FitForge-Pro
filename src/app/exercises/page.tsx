@@ -6,7 +6,14 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX, Utensils } from "lucide-react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from "@/components/ui/dialog";
+import { Search, Info, BarChart3, Calendar, Dumbbell, Activity, FilterX, Utensils, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EXERCISES, type Exercise } from "@/lib/exercises";
@@ -34,12 +41,12 @@ export default function ExerciseLibrary() {
     <div className="min-h-screen bg-background pb-32">
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-white/5 pt-8 pb-4">
         <div className="px-6 mb-4">
-          <h1 className="text-3xl font-bold font-headline mb-4 tracking-tighter">Exercise Library</h1>
+          <h1 className="text-3xl font-bold font-headline mb-4 tracking-tighter text-white">Exercise Library</h1>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search by name..." 
-              className="pl-10 bg-white/5 border-white/10 rounded-xl focus:ring-primary"
+              className="pl-10 bg-white/5 border-white/10 rounded-xl focus:ring-primary text-white"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -70,7 +77,7 @@ export default function ExerciseLibrary() {
               <div key={sub} className="space-y-4">
                 <div className="flex items-center gap-2">
                   <div className="h-4 w-1 bg-primary rounded-full" />
-                  <h2 className="text-lg font-bold tracking-tight">{sub}</h2>
+                  <h2 className="text-lg font-bold tracking-tight text-white">{sub}</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredExercises
@@ -136,51 +143,99 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const [imageError, setImageError] = useState(false);
 
   return (
-    <GlassCard className="p-0 overflow-hidden group border-white/5 hover:border-primary/30 transition-all duration-500">
-      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-card to-background">
-        {!imageError ? (
-          <>
-            <Image 
-              src={exercise.imageUrl} 
-              alt={exercise.name} 
-              width={800}
-              height={600}
-              className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
-              onError={() => setImageError(true)}
+    <Dialog>
+      <GlassCard className="p-0 overflow-hidden group border-white/5 hover:border-primary/30 transition-all duration-500">
+        <DialogTrigger asChild>
+          <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-card to-background cursor-zoom-in">
+            {!imageError ? (
+              <>
+                <Image 
+                  src={exercise.imageUrl} 
+                  alt={exercise.name} 
+                  width={800}
+                  height={600}
+                  className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700 opacity-60 group-hover:opacity-100" 
+                  onError={() => setImageError(true)}
+                  data-ai-hint={exercise.imageHint}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                   <div className="p-2 bg-primary/20 backdrop-blur-md rounded-full border border-primary/30">
+                      <Maximize2 className="w-5 h-5 text-white" />
+                   </div>
+                </div>
+              </>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center space-y-3 bg-gradient-to-br from-primary/10 to-accent/5">
+                <div className="p-4 bg-primary/20 rounded-full border border-primary/30">
+                  <Dumbbell className="w-8 h-8 text-primary opacity-50" />
+                </div>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{exercise.name}</p>
+              </div>
+            )}
+            
+            <div className="absolute top-3 left-3 flex gap-2">
+              <Badge variant="secondary" className="bg-black/60 backdrop-blur-md border-white/10 text-[10px] font-bold uppercase tracking-wider">
+                {exercise.difficulty}
+              </Badge>
+              <Badge variant="outline" className="bg-primary/20 backdrop-blur-md border-primary/30 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+                {exercise.subsection}
+              </Badge>
+            </div>
+          </div>
+        </DialogTrigger>
+        <div className="p-5 flex justify-between items-center bg-card/90">
+          <div>
+            <h3 className="font-bold text-lg group-hover:text-primary transition-colors leading-tight text-white">{exercise.name}</h3>
+            <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 mt-1 font-bold uppercase tracking-wider">
+              <Activity className="w-3 h-3 text-primary" />
+              {exercise.category}
+            </p>
+          </div>
+          <button className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:bg-primary/20 hover:text-primary transition-all">
+            <Info className="w-4 h-4" />
+          </button>
+        </div>
+      </GlassCard>
+
+      <DialogContent className="max-w-4xl bg-background/95 backdrop-blur-2xl border-white/10 p-0 overflow-hidden">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{exercise.name} Form Guide</DialogTitle>
+        </DialogHeader>
+        <div className="relative w-full aspect-video sm:aspect-[16/9]">
+          {!imageError ? (
+            <Image
+              src={exercise.imageUrl}
+              alt={exercise.name}
+              fill
+              className="object-contain sm:object-cover"
               data-ai-hint={exercise.imageHint}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-          </>
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center space-y-3 bg-gradient-to-br from-primary/10 to-accent/5">
-            <div className="p-4 bg-primary/20 rounded-full border border-primary/30">
-              <Dumbbell className="w-8 h-8 text-primary opacity-50" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-muted">
+              <Dumbbell className="w-12 h-12 text-muted-foreground/20" />
             </div>
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{exercise.name}</p>
-          </div>
-        )}
-        
-        <div className="absolute top-3 left-3 flex gap-2">
-          <Badge variant="secondary" className="bg-black/60 backdrop-blur-md border-white/10 text-[10px] font-bold uppercase tracking-wider">
-            {exercise.difficulty}
-          </Badge>
-          <Badge variant="outline" className="bg-primary/20 backdrop-blur-md border-primary/30 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-            {exercise.subsection}
-          </Badge>
+          )}
         </div>
-      </div>
-      <div className="p-5 flex justify-between items-center bg-card/90">
-        <div>
-          <h3 className="font-bold text-lg group-hover:text-primary transition-colors leading-tight">{exercise.name}</h3>
-          <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 mt-1 font-bold uppercase tracking-wider">
-            <Activity className="w-3 h-3 text-primary" />
-            {exercise.category}
-          </p>
+        <div className="p-6 sm:p-8 bg-gradient-to-t from-background to-background/50">
+           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+              <div>
+                <h2 className="text-3xl font-bold text-white mb-1">{exercise.name}</h2>
+                <div className="flex gap-2">
+                  <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">{exercise.category}</Badge>
+                  <Badge variant="outline" className="border-white/10 text-muted-foreground">{exercise.subsection}</Badge>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-2xl border border-white/10 w-fit">
+                <BarChart3 className="w-4 h-4 text-accent" />
+                <span className="text-xs font-bold text-white uppercase tracking-widest">{exercise.difficulty} Level</span>
+              </div>
+           </div>
+           <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
+              Study the form shown above for the <strong>{exercise.name}</strong>. Proper technique is vital for targeting the correct muscle groups and preventing injury. Ensure full range of motion while maintaining a stable core and controlled tempo.
+           </p>
         </div>
-        <button className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:bg-primary/20 hover:text-primary transition-all">
-          <Info className="w-4 h-4" />
-        </button>
-      </div>
-    </GlassCard>
+      </DialogContent>
+    </Dialog>
   );
 }
