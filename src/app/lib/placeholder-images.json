@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "hero",
-      "description": "Professional athlete performing a high-intensity workout in a modern dark-themed gym",
-      "imageUrl": "https://picsum.photos/seed/forgehero99/1200/800",
-      "imageHint": "gym training"
+      "description": "Close-up of heavy dumbbells on a rack in a modern high-performance gym",
+      "imageUrl": "https://picsum.photos/seed/forge-dumbbells/1200/800",
+      "imageHint": "dumbbell rack"
     },
     {
       "id": "squat",

@@ -1,7 +1,8 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Activity, Zap, Shield, User } from "lucide-react";
+import { ArrowRight, Activity, Zap, Shield, Sparkles, Target } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
@@ -41,7 +42,7 @@ export default function LandingPage() {
         
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold mb-6 animate-in fade-in slide-in-from-top-4 duration-1000">
           <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-          Intelligent Performance
+          Intelligent Performance Ecosystem
         </div>
 
         <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60 font-headline max-w-4xl leading-[1.1]">
@@ -49,7 +50,7 @@ export default function LandingPage() {
         </h1>
         
         <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl animate-in fade-in duration-1000 delay-300">
-          The all-in-one premium fitness ecosystem. Detailed body assessment, customized workout plans, and real-time activity tracking.
+          The premium standard in fitness tracking. Detailed body composition analysis, AI-driven plans, and professional library.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 mb-16 animate-in fade-in duration-1000 delay-500">
@@ -79,20 +80,20 @@ export default function LandingPage() {
           
           <div className="absolute top-10 left-10 glass p-4 rounded-2xl animate-bounce delay-75 hidden md:block">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/20 rounded-lg"><Activity className="text-primary" /></div>
-              <div>
-                <p className="text-xs text-muted-foreground">Calories Burned</p>
-                <p className="font-bold">1,240 kcal</p>
+              <div className="p-2 bg-primary/20 rounded-lg"><Sparkles className="text-primary" /></div>
+              <div className="text-left">
+                <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Analysis</p>
+                <p className="font-bold">Real-time Metrics</p>
               </div>
             </div>
           </div>
 
           <div className="absolute bottom-20 right-10 glass p-4 rounded-2xl animate-bounce delay-200 hidden md:block">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-accent/20 rounded-lg"><Zap className="text-accent" /></div>
-              <div>
-                <p className="text-xs text-muted-foreground">Current Streak</p>
-                <p className="font-bold">14 Days</p>
+              <div className="p-2 bg-accent/20 rounded-lg"><Target className="text-accent" /></div>
+              <div className="text-left">
+                <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Strategy</p>
+                <p className="font-bold">Custom Goals</p>
               </div>
             </div>
           </div>
