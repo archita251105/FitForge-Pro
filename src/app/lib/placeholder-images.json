@@ -10,14 +10,20 @@
     {
       "id": "squat",
       "description": "Barbell Squat workout",
-      "imageUrl": "https://picsum.photos/seed/squat99/800/600",
+      "imageUrl": "/exercises/barbell-squat.jpg",
       "imageHint": "squat workout"
     },
     {
       "id": "leg-press",
       "description": "Leg press machine",
-      "imageUrl": "https://picsum.photos/seed/legpress99/800/600",
+      "imageUrl": "/exercises/legpress.jpg",
       "imageHint": "leg press"
+    },
+    {
+      "id": "legextension",
+      "description": "Leg Extension Machine",
+      "imageUrl": "/exercises/legextension.jpg",
+      "imageHint": "leg extension machine"
     },
     {
       "id": "deadlift",

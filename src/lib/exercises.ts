@@ -17,6 +17,7 @@ const getImageForCategory = (name: string, category: string) => {
   
   if (lowerName.includes('squat')) return PlaceHolderImages.find(i => i.id === 'squat');
   if (lowerName.includes('press') && lowerCat === 'legs') return PlaceHolderImages.find(i => i.id === 'leg-press');
+  if (lowerName.includes('leg extension')) return PlaceHolderImages.find(i => i.id === 'legextension');
   if (lowerName.includes('deadlift')) return PlaceHolderImages.find(i => i.id === 'deadlift');
   if (lowerName.includes('bench')) return PlaceHolderImages.find(i => i.id === 'bench-press');
   if (lowerName.includes('pull-up')) return PlaceHolderImages.find(i => i.id === 'pull-up');

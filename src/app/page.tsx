@@ -67,15 +67,19 @@ export default function LandingPage() {
         </div>
 
         <div className="relative w-full max-w-5xl aspect-video rounded-3xl overflow-hidden border border-white/10 shadow-2xl animate-in zoom-in duration-1000 delay-700">
-          {heroImage && (
-            <Image
-              src={heroImage.imageUrl}
-              alt={heroImage.description}
-              fill
-              className="object-cover opacity-80"
-              data-ai-hint={heroImage.imageHint}
-            />
-          )}
+       
+
+        <div className="relative w-full max-w-5xl aspect-video rounded-3xl overflow-hidden">
+          <Image
+          src="/hero.jpg?v=1"
+          alt="Fitness Gym"
+          fill
+          className="object-cover opacity-90"
+          priority
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+       </div>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
           
           <div className="absolute top-10 left-10 glass p-4 rounded-2xl animate-bounce delay-75 hidden md:block">
