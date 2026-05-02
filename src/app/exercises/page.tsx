@@ -192,32 +192,40 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
               {exercise.category}
             </p>
           </div>
-          <button className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:bg-primary/20 hover:text-primary transition-all">
-            <Info className="w-4 h-4" />
-          </button>
+          <DialogTrigger asChild>
+            <button className="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:bg-primary/20 hover:text-primary transition-all">
+              <Info className="w-4 h-4" />
+            </button>
+          </DialogTrigger>
         </div>
       </GlassCard>
 
-      <DialogContent className="max-w-4xl bg-background/95 backdrop-blur-2xl border-white/10 p-0 overflow-hidden">
+      <DialogContent className="max-w-[95vw] sm:max-w-5xl bg-background/95 backdrop-blur-2xl border-white/10 p-0 overflow-hidden max-h-[90vh] flex flex-col">
         <DialogHeader className="sr-only">
           <DialogTitle>{exercise.name} Form Guide</DialogTitle>
         </DialogHeader>
-        <div className="relative w-full aspect-video sm:aspect-[16/9] bg-muted/20">
-          {!imageError ? (
-            <Image
-              src={exercise.imageUrl}
-              alt={exercise.name}
-              fill
-              className="object-contain"
-              data-ai-hint={exercise.imageHint}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-muted">
-              <Dumbbell className="w-12 h-12 text-muted-foreground/20" />
-            </div>
-          )}
+        
+        <div className="relative flex-1 min-h-0 bg-muted/10 overflow-auto flex items-center justify-center">
+          <div className="relative w-full h-full min-h-[400px]">
+            {!imageError ? (
+              <Image
+                src={exercise.imageUrl}
+                alt={exercise.name}
+                fill
+                className="object-contain p-4"
+                priority
+                data-ai-hint={exercise.imageHint}
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center bg-muted/5">
+                <Dumbbell className="w-20 h-20 text-muted-foreground/10" />
+                <p className="text-muted-foreground mt-4 italic">Exercise visualization unavailable</p>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="p-6 sm:p-8 bg-gradient-to-t from-background to-background/50">
+
+        <div className="p-6 sm:p-8 border-t border-white/5 bg-background">
            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div>
                 <h2 className="text-3xl font-bold text-white mb-1">{exercise.name}</h2>
@@ -231,8 +239,8 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
                 <span className="text-xs font-bold text-white uppercase tracking-widest">{exercise.difficulty} Level</span>
               </div>
            </div>
-           <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
-              Study the form shown above for the <strong>{exercise.name}</strong>. Proper technique is vital for targeting the correct muscle groups and preventing injury. Ensure full range of motion while maintaining a stable core and controlled tempo.
+           <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
+              Study the form shown above for the <strong>{exercise.name}</strong>. Proper technique is vital for targeting the correct muscle groups and preventing injury. Maintain a controlled tempo and focus on the mind-muscle connection throughout the entire range of motion.
            </p>
         </div>
       </DialogContent>
