@@ -200,48 +200,40 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
         </div>
       </GlassCard>
 
-      <DialogContent className="max-w-[95vw] sm:max-w-5xl bg-background/95 backdrop-blur-2xl border-white/10 p-0 overflow-hidden max-h-[90vh] flex flex-col">
+      <DialogContent className="max-w-[95vw] sm:max-w-6xl bg-black/95 backdrop-blur-2xl border-white/10 p-0 overflow-hidden max-h-[95vh] flex flex-col">
         <DialogHeader className="sr-only">
-          <DialogTitle>{exercise.name} Form Guide</DialogTitle>
+          <DialogTitle>{exercise.name}</DialogTitle>
         </DialogHeader>
         
-        <div className="relative flex-1 min-h-0 bg-muted/10 overflow-auto flex items-center justify-center">
-          <div className="relative w-full h-full min-h-[400px]">
-            {!imageError ? (
+        <div className="relative flex-1 w-full h-full overflow-auto flex items-center justify-center p-2">
+          {!imageError ? (
+            <div className="relative w-full h-full min-h-[500px]">
               <Image
                 src={exercise.imageUrl}
                 alt={exercise.name}
                 fill
-                className="object-contain p-4"
+                className="object-contain"
                 priority
                 data-ai-hint={exercise.imageHint}
               />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center bg-muted/5">
-                <Dumbbell className="w-20 h-20 text-muted-foreground/10" />
-                <p className="text-muted-foreground mt-4 italic">Exercise visualization unavailable</p>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-muted/5">
+              <Dumbbell className="w-20 h-20 text-muted-foreground/10" />
+              <p className="text-muted-foreground mt-4 italic">Exercise visualization unavailable</p>
+            </div>
+          )}
         </div>
-
-        <div className="p-6 sm:p-8 border-t border-white/5 bg-background">
-           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-              <div>
-                <h2 className="text-3xl font-bold text-white mb-1">{exercise.name}</h2>
-                <div className="flex gap-2">
-                  <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">{exercise.category}</Badge>
-                  <Badge variant="outline" className="border-white/10 text-muted-foreground">{exercise.subsection}</Badge>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-2xl border border-white/10 w-fit">
-                <BarChart3 className="w-4 h-4 text-accent" />
-                <span className="text-xs font-bold text-white uppercase tracking-widest">{exercise.difficulty} Level</span>
-              </div>
-           </div>
-           <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
-              Study the form shown above for the <strong>{exercise.name}</strong>. Proper technique is vital for targeting the correct muscle groups and preventing injury. Maintain a controlled tempo and focus on the mind-muscle connection throughout the entire range of motion.
-           </p>
+        
+        <div className="absolute bottom-6 left-6 right-6 pointer-events-none">
+          <div className="inline-flex flex-col bg-black/60 backdrop-blur-md p-4 rounded-2xl border border-white/10">
+            <h2 className="text-xl font-bold text-white">{exercise.name}</h2>
+            <div className="flex gap-2 mt-1">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{exercise.category}</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">•</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{exercise.subsection}</span>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
