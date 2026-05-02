@@ -145,8 +145,8 @@ export default function LandingPage() {
             <span className="font-bold tracking-tight text-white">FitForge Pro</span>
           </div>
           <div className="flex gap-8 text-sm text-muted-foreground">
-            <Link href="#" className="hover:text-white">Privacy Policy</Link>
-            <Link href="#" className="hover:text-white">Terms of Service</Link>
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white">Terms of Service</Link>
           </div>
           <p className="text-sm text-muted-foreground">© 2026 FitForge Pro. All rights reserved.</p>
         </div>
