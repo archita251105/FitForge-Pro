@@ -202,13 +202,13 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
         <DialogHeader className="sr-only">
           <DialogTitle>{exercise.name} Form Guide</DialogTitle>
         </DialogHeader>
-        <div className="relative w-full aspect-video sm:aspect-[16/9]">
+        <div className="relative w-full aspect-video sm:aspect-[16/9] bg-muted/20">
           {!imageError ? (
             <Image
               src={exercise.imageUrl}
               alt={exercise.name}
               fill
-              className="object-contain sm:object-cover"
+              className="object-contain"
               data-ai-hint={exercise.imageHint}
             />
           ) : (
