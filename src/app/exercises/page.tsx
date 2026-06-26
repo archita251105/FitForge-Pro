@@ -20,8 +20,9 @@ import { EXERCISES, type Exercise } from "@/lib/exercises";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
-// Explicit mapping for specific exercises to ensure local assets are used
+// Explicit mapping for all exercises to ensure local assets are used
 const exerciseImageMap: Record<string, string> = {
+  // LEGS
   "Side Lunge": "/exercises/sidelunge.jpg",
   "Sumo Squat": "/exercises/sumosquat.jpg",
   "Hip Adduction Machine": "/exercises/hipadductionmachine.jpg",
@@ -31,7 +32,67 @@ const exerciseImageMap: Record<string, string> = {
   "Romanian Deadlift": "/exercises/romaniandeadlift.jpg",
   "Lying Leg Curl": "/exercises/lyinglegcurl.jpg",
   "Seated Leg Curl": "/exercises/seatedlegcurl.jpg",
-  "Leg Extension": "/exercises/legextension.jpg"
+  "Leg Extension": "/exercises/legextension.jpg",
+  "Barbell Squat": "/exercises/barbell-squat.jpg",
+  "Leg Press": "/exercises/legpress.jpg",
+
+  // SHOULDERS
+  "Overhead Press": "/exercises/overheadpress.jpg",
+  "Dumbbell Front Raise": "/exercises/dumbbellfrontraise.jpg",
+  "Arnold Press": "/exercises/arnoldpress.jpg",
+  "Dumbbell Lateral Raise": "/exercises/dumbbelllateralraise.jpg",
+  "Cable Lateral Raise": "/exercises/cablelateralraise.jpg",
+  "Upright Row": "/exercises/uprightrow.jpg",
+  "Face Pull": "/exercises/facepull.jpg",
+  "Reverse Pec Deck": "/exercises/reversepecdeck.jpg",
+  "Rear Delt Fly": "/exercises/reardeltfly.jpg",
+
+  // BACK
+  "Pull-Up": "/exercises/pullup.jpg",
+  "Lat Pulldown": "/exercises/latpulldown.jpg",
+  "Straight Arm Pulldown": "/exercises/straightarmpulldown.jpg",
+  "Barbell Row": "/exercises/barbellrow.jpg",
+  "Seated Cable Row": "/exercises/seatedcablerow.jpg",
+  "T-Bar Row": "/exercises/tbarrow.jpg",
+  "Deadlift": "/exercises/deadlift.jpg",
+  "Back Extension": "/exercises/backextension.jpg",
+  "Good Morning": "/exercises/goodmorning.jpg",
+  "Barbell Shrug": "/exercises/barbellshrug.jpg",
+  "Dumbbell Shrug": "/exercises/dumbbellshrug.jpg",
+  "Farmer’s Walk": "/exercises/farmerwalk.jpg",
+
+  // BICEPS
+  "Hammer Curl": "/exercises/hammercurl.jpg",
+  "Reverse Curl": "/exercises/reversecurl.jpg",
+  "Rope Hammer Curl": "/exercises/ropehammercurl.jpg",
+  "Incline Dumbbell Curl": "/exercises/inclinedumbbellcurl.jpg",
+  "Drag Curl": "/exercises/dragcurl.jpg",
+  "Close Grip Barbell Curl": "/exercises/closegripbarbellcurl.jpg",
+  "Preacher Curl": "/exercises/preachercurl.jpg",
+  "Wide Grip Barbell Curl": "/exercises/widegripbarbellcurl.jpg",
+  "Spider Curl": "/exercises/spidercurl.jpg",
+
+  // CHEST
+  "Incline Bench Press": "/exercises/inclinebenchpress.jpg",
+  "Incline Dumbbell Press": "/exercises/inclinedumbbellpress.jpg",
+  "Low to High Cable Fly": "/exercises/lowtohighcablefly.jpg",
+  "Flat Bench Press": "/exercises/flatbenchpress.jpg",
+  "Dumbbell Bench Press": "/exercises/dumbbellbenchpress.jpg",
+  "Push-Up": "/exercises/pushup.jpg",
+  "Dips": "/exercises/chestdips.jpg",
+  "Decline Bench Press": "/exercises/declinebenchpress.jpg",
+  "Cable High to Low Fly": "/exercises/cablehightolow.jpg",
+
+  // TRICEPS
+  "Overhead Dumbbell Extension": "/exercises/overheaddumbbellextension.jpg",
+  "Skull Crusher": "/exercises/skullcrusher.jpg",
+  "Cable Overhead Extension": "/exercises/cableoverheadextension.jpg",
+  "Close Grip Bench Press": "/exercises/closegripbenchpress.jpg",
+  "Reverse Grip Pushdown": "/exercises/reversegrippushdown.jpg",
+  "Diamond Push-Up": "/exercises/diamondpushup.jpg",
+  "Rope Pushdown": "/exercises/ropepushdown.jpg",
+  "Straight Bar Pushdown": "/exercises/straightbarpushdown.jpg",
+  "Triceps Kickback": "/exercises/tricepskickback.jpg"
 };
 
 export default function ExerciseLibrary() {
