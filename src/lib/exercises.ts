@@ -15,12 +15,13 @@ const getImageForCategory = (name: string, category: string) => {
   const lowerName = name.toLowerCase();
   
   // Explicit ID mapping to match placeholder-images.json
+  // LEGS
   if (lowerName.includes('romanian deadlift')) return PlaceHolderImages.find(i => i.id === 'l4');
   if (lowerName.includes('lying leg curl')) return PlaceHolderImages.find(i => i.id === 'l5');
   if (lowerName.includes('seated leg curl')) return PlaceHolderImages.find(i => i.id === 'l6');
   if (lowerName.includes('hip thrust')) return PlaceHolderImages.find(i => i.id === 'l7');
   if (lowerName.includes('glute bridge')) return PlaceHolderImages.find(i => i.id === 'glutebridge');
-  if (lowerName.includes('sumo deadlift')) return PlaceHolderImages.find(i => i.id === 'l9');
+  if (lowerName.includes('sumo deadlift')) return PlaceHolderImages.find(i => i.id === 'sumodeadlift');
   if (lowerName.includes('hip adduction')) return PlaceHolderImages.find(i => i.id === 'hipadductionmachine');
   if (lowerName.includes('sumo squat')) return PlaceHolderImages.find(i => i.id === 'sumosquat');
   if (lowerName.includes('side lunge')) return PlaceHolderImages.find(i => i.id === 'sidelunge');
@@ -28,7 +29,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('barbell squat')) return PlaceHolderImages.find(i => i.id === 'squat');
   if (lowerName.includes('leg press')) return PlaceHolderImages.find(i => i.id === 'leg-press');
 
-  // Shoulders
+  // SHOULDERS
   if (lowerName.includes('overhead press')) return PlaceHolderImages.find(i => i.id === 'overheadpress');
   if (lowerName.includes('front raise')) return PlaceHolderImages.find(i => i.id === 'dumbbellfrontraise');
   if (lowerName.includes('arnold press')) return PlaceHolderImages.find(i => i.id === 'arnoldpress');
@@ -39,7 +40,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('reverse pec deck')) return PlaceHolderImages.find(i => i.id === 'reversepecdeck');
   if (lowerName.includes('rear delt fly')) return PlaceHolderImages.find(i => i.id === 'reardeltfly');
 
-  // Back
+  // BACK
   if (lowerName.includes('pull-up')) return PlaceHolderImages.find(i => i.id === 'pullup');
   if (lowerName.includes('lat pulldown')) return PlaceHolderImages.find(i => i.id === 'latpulldown');
   if (lowerName.includes('straight arm pulldown')) return PlaceHolderImages.find(i => i.id === 'straightarmpulldown');
@@ -53,7 +54,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('shrug')) return PlaceHolderImages.find(i => i.id === 'dumbbellshrug');
   if (lowerName.includes('farmer’s walk')) return PlaceHolderImages.find(i => i.id === 'farmerwalk');
 
-  // Biceps
+  // BICEPS
   if (lowerName.includes('hammer curl') && lowerName.includes('rope')) return PlaceHolderImages.find(i => i.id === 'ropehammercurl');
   if (lowerName.includes('hammer curl')) return PlaceHolderImages.find(i => i.id === 'hammercurl');
   if (lowerName.includes('reverse curl')) return PlaceHolderImages.find(i => i.id === 'reversecurl');
@@ -64,7 +65,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('wide grip barbell curl')) return PlaceHolderImages.find(i => i.id === 'widegripbarbellcurl');
   if (lowerName.includes('spider curl')) return PlaceHolderImages.find(i => i.id === 'spidercurl');
 
-  // Chest
+  // CHEST
   if (lowerName.includes('incline bench press')) return PlaceHolderImages.find(i => i.id === 'inclinebenchpress');
   if (lowerName.includes('incline dumbbell press')) return PlaceHolderImages.find(i => i.id === 'inclinedumbbellpress');
   if (lowerName.includes('low to high cable fly')) return PlaceHolderImages.find(i => i.id === 'lowtohighcablefly');
@@ -75,7 +76,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('decline bench press')) return PlaceHolderImages.find(i => i.id === 'declinebenchpress');
   if (lowerName.includes('cable high to low fly')) return PlaceHolderImages.find(i => i.id === 'cablehightolow');
 
-  // Triceps
+  // TRICEPS
   if (lowerName.includes('overhead dumbbell extension')) return PlaceHolderImages.find(i => i.id === 'overheaddumbbellextension');
   if (lowerName.includes('skull crusher')) return PlaceHolderImages.find(i => i.id === 'skullcrusher');
   if (lowerName.includes('cable overhead extension')) return PlaceHolderImages.find(i => i.id === 'cableoverheadextension');

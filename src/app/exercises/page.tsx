@@ -20,7 +20,7 @@ import { EXERCISES, type Exercise } from "@/lib/exercises";
 
 const mainCategories = ["All", "Legs", "Shoulders", "Back", "Biceps", "Chest", "Triceps"];
 
-// Definitive mapping for all local exercise images
+// Definitive mapping for all local exercise images using EXACT names from src/lib/exercises.ts
 const exerciseImageMap: Record<string, string> = {
   // LEGS
   "Side Lunge": "/exercises/sidelunge.jpg",
@@ -217,7 +217,7 @@ export default function ExerciseLibrary() {
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const [imageError, setImageError] = useState(false);
   
-  // Resolve image URL based on definitive mapping
+  // Resolve image URL based on definitive name mapping
   const imageUrl = exerciseImageMap[exercise.name] || exercise.imageUrl || "/exercises/default-gym.jpg";
 
   return (

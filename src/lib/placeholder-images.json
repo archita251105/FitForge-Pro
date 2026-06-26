@@ -49,38 +49,38 @@
       "imageHint": "hip thrust exercise"
     },
     {
-      "id": "l8",
-      "description": "Glute Bridge",
+      "id": "glutebridge",
+      "description": "Glute bridge exercise",
       "imageUrl": "/exercises/glutebridge.jpg",
       "imageHint": "glute bridge exercise"
     },
     {
-      "id": "l9",
-      "description": "Sumo Deadlift",
+      "id": "sumodeadlift",
+      "description": "Sumo deadlift exercise",
       "imageUrl": "/exercises/sumodeadlift.jpg",
       "imageHint": "sumo deadlift"
     },
     {
-      "id": "l10",
-      "description": "Hip Adduction Machine",
-      "imageUrl": "/exercises/hipadductionmachine.jpg",
-      "imageHint": "hip adduction machine"
-    },
-    {
-      "id": "l11",
-      "description": "Sumo Squat",
+      "id": "sumosquat",
+      "description": "Sumo squat exercise",
       "imageUrl": "/exercises/sumosquat.jpg",
       "imageHint": "sumo squat exercise"
     },
     {
-      "id": "l12",
-      "description": "Side Lunge",
+      "id": "sidelunge",
+      "description": "Side lunge exercise",
       "imageUrl": "/exercises/sidelunge.jpg",
       "imageHint": "side lunge exercise"
     },
     {
+      "id": "hipadductionmachine",
+      "description": "Hip adduction machine exercise",
+      "imageUrl": "/exercises/hipadductionmachine.jpg",
+      "imageHint": "hip adduction machine"
+    },
+    {
       "id": "farmerwalk",
-      "description": "Farmerwalk exercise",
+      "description": "Farmer's walk exercise",
       "imageUrl": "/exercises/farmerwalk.jpg",
       "imageHint": "farmerwalk"
     },
@@ -98,7 +98,7 @@
     },
     {
       "id": "backextension",
-      "description": "Backextension exercise",
+      "description": "Back extension exercise",
       "imageUrl": "/exercises/backextension.jpg",
       "imageHint": "backextension"
     },
@@ -110,19 +110,19 @@
     },
     {
       "id": "goodmorning",
-      "description": "Goodmorning exercise",
+      "description": "Good morning exercise",
       "imageUrl": "/exercises/goodmorning.jpg",
       "imageHint": "goodmorning"
     },
     {
       "id": "tbarrow",
-      "description": "Tbarrow exercise",
+      "description": "T-bar row exercise",
       "imageUrl": "/exercises/tbarrow.jpg",
       "imageHint": "tbarrow"
     },
     {
       "id": "seatedcablerow",
-      "description": "Seatedcable row exercise",
+      "description": "Seated cable row exercise",
       "imageUrl": "/exercises/seatedcablerow.jpg",
       "imageHint": "seatedcablerow"
     },
@@ -134,151 +134,151 @@
     },
     {
       "id": "straightarmpulldown",
-      "description": "Straightarmpulldown exercise",
+      "description": "Straight arm pulldown exercise",
       "imageUrl": "/exercises/straightarmpulldown.jpg",
       "imageHint": "straightarmpulldown"
     },
     {
       "id": "latpulldown",
-      "description": "Latpulldown exercise",
+      "description": "Lat pulldown exercise",
       "imageUrl": "/exercises/latpulldown.jpg",
       "imageHint": "latpulldown"
     },
     {
       "id": "pullup",
-      "description": "Pullup exercise",
+      "description": "Pull-up exercise",
       "imageUrl": "/exercises/pullup.jpg",
       "imageHint": "pullup"
     },
     {
       "id": "reardeltfly",
-      "description": "Reardeltfly exercise",
+      "description": "Rear delt fly exercise",
       "imageUrl": "/exercises/reardeltfly.jpg",
       "imageHint": "reardeltfly"
     },
     {
       "id": "reversepecdeck",
-      "description": "Reversepecdeck exercise",
+      "description": "Reverse pec deck exercise",
       "imageUrl": "/exercises/reversepecdeck.jpg",
       "imageHint": "reversepecdeck"
     },
     {
       "id": "facepull",
-      "description": "Facepull exercise",
+      "description": "Face pull exercise",
       "imageUrl": "/exercises/facepull.jpg",
       "imageHint": "facepull"
     },
     {
       "id": "uprightrow",
-      "description": "Uprightrow exercise",
+      "description": "Upright row exercise",
       "imageUrl": "/exercises/uprightrow.jpg",
       "imageHint": "uprightrow"
     },
     {
       "id": "cablelateralraise",
-      "description": "Cable lateralraise exercise",
+      "description": "Cable lateral raise exercise",
       "imageUrl": "/exercises/cablelateralraise.jpg",
       "imageHint": "cablelateralraise"
     },
     {
       "id": "dumbbelllateralraise",
-      "description": "Dumbbell lateralraise exercise",
+      "description": "Dumbbell lateral raise exercise",
       "imageUrl": "/exercises/dumbbelllateralraise.jpg",
       "imageHint": "dumbbelllateralraise"
     },
     {
       "id": "arnoldpress",
-      "description": "Arnoldpress exercise",
+      "description": "Arnold press exercise",
       "imageUrl": "/exercises/arnoldpress.jpg",
       "imageHint": "arnoldpress"
     },
     {
       "id": "dumbbellfrontraise",
-      "description": "Dumbbell frontraise exercise",
+      "description": "Dumbbell front raise exercise",
       "imageUrl": "/exercises/dumbbellfrontraise.jpg",
       "imageHint": "dumbbellfrontraise"
     },
     {
       "id": "overheadpress",
-      "description": "Overheadpress exercise",
+      "description": "Overhead press exercise",
       "imageUrl": "/exercises/overheadpress.jpg",
       "imageHint": "overheadpress"
     },
     {
       "id": "hammercurl",
-      "description": "Hammercurl exercise",
+      "description": "Hammer curl exercise",
       "imageUrl": "/exercises/hammercurl.jpg",
       "imageHint": "hammercurl"
     },
     {
       "id": "reversecurl",
-      "description": "Reversecurl exercise",
+      "description": "Reverse curl exercise",
       "imageUrl": "/exercises/reversecurl.jpg",
       "imageHint": "reversecurl"
     },
     {
       "id": "ropehammercurl",
-      "description": "Ropehammercurl exercise",
+      "description": "Rope hammer curl exercise",
       "imageUrl": "/exercises/ropehammercurl.jpg",
       "imageHint": "ropehammercurl"
     },
     {
       "id": "inclinedumbbellcurl",
-      "description": "Inclinedumbbell curl exercise",
+      "description": "Incline dumbbell curl exercise",
       "imageUrl": "/exercises/inclinedumbbellcurl.jpg",
       "imageHint": "inclinedumbbellcurl"
     },
     {
       "id": "dragcurl",
-      "description": "Dragcurl exercise",
+      "description": "Drag curl exercise",
       "imageUrl": "/exercises/dragcurl.jpg",
       "imageHint": "dragcurl"
     },
     {
       "id": "closegripbarbellcurl",
-      "description": "Closegripbarbell curl exercise",
+      "description": "Close grip barbell curl exercise",
       "imageUrl": "/exercises/closegripbarbellcurl.jpg",
       "imageHint": "closegripbarbellcurl"
     },
     {
       "id": "preachercurl",
-      "description": "Preachercurl exercise",
+      "description": "Preacher curl exercise",
       "imageUrl": "/exercises/preachercurl.jpg",
       "imageHint": "preachercurl"
     },
     {
       "id": "widegripbarbellcurl",
-      "description": "Widegripbarbell curl exercise",
+      "description": "Wide grip barbell curl exercise",
       "imageUrl": "/exercises/widegripbarbellcurl.jpg",
       "imageHint": "widegripbarbellcurl"
     },
     {
       "id": "spidercurl",
-      "description": "Spidercurl exercise",
+      "description": "Spider curl exercise",
       "imageUrl": "/exercises/spidercurl.jpg",
       "imageHint": "spidercurl"
     },
     {
       "id": "inclinebenchpress",
-      "description": "Inclinebench press exercise",
+      "description": "Incline bench press exercise",
       "imageUrl": "/exercises/inclinebenchpress.jpg",
       "imageHint": "inclinebenchpress"
     },
     {
       "id": "inclinedumbbellpress",
-      "description": "Inclinedumbbell press exercise",
+      "description": "Incline dumbbell press exercise",
       "imageUrl": "/exercises/inclinedumbbellpress.jpg",
       "imageHint": "inclinedumbbellpress"
     },
     {
       "id": "lowtohighcablefly",
-      "description": "Lowtohighcable fly exercise",
+      "description": "Low to high cable fly exercise",
       "imageUrl": "/exercises/lowtohighcablefly.jpg",
       "imageHint": "lowtohighcablefly"
     },
     {
       "id": "flatbenchpress",
-      "description": "Flatbench press exercise",
+      "description": "Flat bench press exercise",
       "imageUrl": "/exercises/flatbenchpress.jpg",
       "imageHint": "flatbenchpress"
     },
@@ -290,79 +290,79 @@
     },
     {
       "id": "pushup",
-      "description": "Pushup exercise",
+      "description": "Push-up exercise",
       "imageUrl": "/exercises/pushup.jpg",
       "imageHint": "pushup"
     },
     {
       "id": "chestdips",
-      "description": "Chestdips exercise",
+      "description": "Chest dips exercise",
       "imageUrl": "/exercises/chestdips.jpg",
       "imageHint": "chestdips"
     },
     {
       "id": "declinebenchpress",
-      "description": "Declinebench press exercise",
+      "description": "Decline bench press exercise",
       "imageUrl": "/exercises/declinebenchpress.jpg",
       "imageHint": "declinebenchpress"
     },
     {
       "id": "cablehightolow",
-      "description": "Cable hightolow exercise",
+      "description": "Cable high to low fly exercise",
       "imageUrl": "/exercises/cablehightolow.jpg",
       "imageHint": "cablehightolow"
     },
     {
       "id": "overheaddumbbellextension",
-      "description": "Overheaddumbbell extension exercise",
+      "description": "Overhead dumbbell extension exercise",
       "imageUrl": "/exercises/overheaddumbbellextension.jpg",
       "imageHint": "overheaddumbbellextension"
     },
     {
       "id": "cableoverheadextension",
-      "description": "Cable overheadextension exercise",
+      "description": "Cable overhead extension exercise",
       "imageUrl": "/exercises/cableoverheadextension.jpg",
       "imageHint": "cableoverheadextension"
     },
     {
       "id": "skullcrusher",
-      "description": "Skullcrusher exercise",
+      "description": "Skull crusher exercise",
       "imageUrl": "/exercises/skullcrusher.jpg",
       "imageHint": "skullcrusher"
     },
     {
       "id": "closegripbenchpress",
-      "description": "Closegripbench press exercise",
+      "description": "Close grip bench press exercise",
       "imageUrl": "/exercises/closegripbenchpress.jpg",
       "imageHint": "closegripbenchpress"
     },
     {
       "id": "reversegrippushdown",
-      "description": "Reversegrippushdown exercise",
+      "description": "Reverse grip pushdown exercise",
       "imageUrl": "/exercises/reversegrippushdown.jpg",
       "imageHint": "reversegrippushdown"
     },
     {
       "id": "diamondpushup",
-      "description": "Diamondpushup exercise",
+      "description": "Diamond push-up exercise",
       "imageUrl": "/exercises/diamondpushup.jpg",
       "imageHint": "diamondpushup"
     },
     {
       "id": "ropepushdown",
-      "description": "Ropepushdown exercise",
+      "description": "Rope pushdown exercise",
       "imageUrl": "/exercises/ropepushdown.jpg",
       "imageHint": "ropepushdown"
     },
     {
       "id": "straightbarpushdown",
-      "description": "Straightbarpushdown exercise",
+      "description": "Straight bar pushdown exercise",
       "imageUrl": "/exercises/straightbarpushdown.jpg",
       "imageHint": "straightbarpushdown"
     },
     {
       "id": "tricepskickback",
-      "description": "Tricepskickback exercise",
+      "description": "Triceps kickback exercise",
       "imageUrl": "/exercises/tricepskickback.jpg",
       "imageHint": "tricepskickback"
     }
