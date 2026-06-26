@@ -1,4 +1,3 @@
-
 import { PlaceHolderImages } from './placeholder-images';
 
 export interface Exercise {
@@ -31,7 +30,7 @@ const getImageForCategory = (name: string, category: string) => {
 
   // SHOULDERS
   if (lowerName.includes('overhead press')) return PlaceHolderImages.find(i => i.id === 'overheadpress');
-  if (lowerName.includes('front raise')) return PlaceHolderImages.find(i => i.id === 'dumbbellfrontraise');
+  if (lowerName.includes('dumbbell front raise')) return PlaceHolderImages.find(i => i.id === 'dumbbellfrontraise');
   if (lowerName.includes('arnold press')) return PlaceHolderImages.find(i => i.id === 'arnoldpress');
   if (lowerName.includes('lateral raise') && lowerName.includes('cable')) return PlaceHolderImages.find(i => i.id === 'cablelateralraise');
   if (lowerName.includes('lateral raise')) return PlaceHolderImages.find(i => i.id === 'dumbbelllateralraise');
