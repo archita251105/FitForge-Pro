@@ -27,7 +27,11 @@ const exerciseImageMap: Record<string, string> = {
   "Hip Adduction Machine": "/exercises/hipadductionmachine.jpg",
   "Sumo Deadlift": "/exercises/sumodeadlift.jpg",
   "Glute Bridge": "/exercises/glutebridge.jpg",
-  "Hip Thrust": "/exercises/hipthrust.jpg"
+  "Hip Thrust": "/exercises/hipthrust.jpg",
+  "Romanian Deadlift": "/exercises/romaniandeadlift.jpg",
+  "Lying Leg Curl": "/exercises/lyinglegcurl.jpg",
+  "Seated Leg Curl": "/exercises/seatedlegcurl.jpg",
+  "Leg Extension": "/exercises/legextension.jpg"
 };
 
 export default function ExerciseLibrary() {

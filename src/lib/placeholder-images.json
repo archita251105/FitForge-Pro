@@ -43,6 +43,42 @@
       "imageHint": "seated leg curl machine"
     },
     {
+      "id": "l7",
+      "description": "Hip Thrust",
+      "imageUrl": "/exercises/hipthrust.jpg",
+      "imageHint": "hip thrust exercise"
+    },
+    {
+      "id": "l8",
+      "description": "Glute Bridge",
+      "imageUrl": "/exercises/glutebridge.jpg",
+      "imageHint": "glute bridge exercise"
+    },
+    {
+      "id": "l9",
+      "description": "Sumo Deadlift",
+      "imageUrl": "/exercises/sumodeadlift.jpg",
+      "imageHint": "sumo deadlift"
+    },
+    {
+      "id": "l10",
+      "description": "Hip Adduction Machine",
+      "imageUrl": "/exercises/hipadductionmachine.jpg",
+      "imageHint": "hip adduction machine"
+    },
+    {
+      "id": "l11",
+      "description": "Sumo Squat",
+      "imageUrl": "/exercises/sumosquat.jpg",
+      "imageHint": "sumo squat exercise"
+    },
+    {
+      "id": "l12",
+      "description": "Side Lunge",
+      "imageUrl": "/exercises/sidelunge.jpg",
+      "imageHint": "side lunge exercise"
+    },
+    {
       "id": "deadlift",
       "description": "Deadlift exercise",
       "imageUrl": "https://picsum.photos/seed/deadlift99/800/600",
@@ -101,42 +137,6 @@
       "description": "Chest or tricep dips",
       "imageUrl": "https://picsum.photos/seed/dips99/800/600",
       "imageHint": "dips gym"
-    },
-    {
-      "id": "sidelunge",
-      "description": "Side Lunge",
-      "imageUrl": "/exercises/sidelunge.jpg",
-      "imageHint": "side lunge exercise"
-    },
-    {
-      "id": "sumosquat",
-      "description": "Sumo Squat",
-      "imageUrl": "/exercises/sumosquat.jpg",
-      "imageHint": "sumo squat exercise"
-    },
-    {
-      "id": "hipadduction",
-      "description": "Hip Adduction Machine",
-      "imageUrl": "/exercises/hipadductionmachine.jpg",
-      "imageHint": "hip adduction machine"
-    },
-    {
-      "id": "sumodeadlift",
-      "description": "Sumo Deadlift",
-      "imageUrl": "/exercises/sumodeadlift.jpg",
-      "imageHint": "sumo deadlift"
-    },
-    {
-      "id": "glutebridge",
-      "description": "Glute Bridge",
-      "imageUrl": "/exercises/glutebridge.jpg",
-      "imageHint": "glute bridge exercise"
-    },
-    {
-      "id": "hipthrust",
-      "description": "Hip Thrust",
-      "imageUrl": "/exercises/hipthrust.jpg",
-      "imageHint": "hip thrust exercise"
     }
   ]
 }

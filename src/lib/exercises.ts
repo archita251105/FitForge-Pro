@@ -19,6 +19,12 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('romanian deadlift')) return PlaceHolderImages.find(i => i.id === 'l4');
   if (lowerName.includes('lying leg curl')) return PlaceHolderImages.find(i => i.id === 'l5');
   if (lowerName.includes('seated leg curl')) return PlaceHolderImages.find(i => i.id === 'l6');
+  if (lowerName.includes('hip thrust')) return PlaceHolderImages.find(i => i.id === 'l7');
+  if (lowerName.includes('glute bridge')) return PlaceHolderImages.find(i => i.id === 'l8');
+  if (lowerName.includes('sumo deadlift')) return PlaceHolderImages.find(i => i.id === 'l9');
+  if (lowerName.includes('hip adduction')) return PlaceHolderImages.find(i => i.id === 'l10');
+  if (lowerName.includes('sumo squat')) return PlaceHolderImages.find(i => i.id === 'l11');
+  if (lowerName.includes('side lunge')) return PlaceHolderImages.find(i => i.id === 'l12');
 
   if (lowerName.includes('squat')) return PlaceHolderImages.find(i => i.id === 'squat');
   if (lowerName.includes('press') && lowerCat === 'legs') return PlaceHolderImages.find(i => i.id === 'leg-press');
