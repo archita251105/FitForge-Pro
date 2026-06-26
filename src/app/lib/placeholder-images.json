@@ -74,6 +74,12 @@
       "imageHint": "side lunge exercise"
     },
     {
+      "id": "hipadductionmachine",
+      "description": "Hip adduction machine exercise",
+      "imageUrl": "/exercises/hipadductionmachine.jpg",
+      "imageHint": "hip adduction machine"
+    },
+    {
       "id": "farmerwalk",
       "description": "Farmerwalk exercise",
       "imageUrl": "/exercises/farmerwalk.jpg",

@@ -13,18 +13,17 @@ export interface Exercise {
 
 const getImageForCategory = (name: string, category: string) => {
   const lowerName = name.toLowerCase();
-  const lowerCat = category.toLowerCase();
   
-  // Specific overrides to match IDs in placeholder-images.json
+  // Explicit ID mapping to match placeholder-images.json
   if (lowerName.includes('romanian deadlift')) return PlaceHolderImages.find(i => i.id === 'l4');
   if (lowerName.includes('lying leg curl')) return PlaceHolderImages.find(i => i.id === 'l5');
   if (lowerName.includes('seated leg curl')) return PlaceHolderImages.find(i => i.id === 'l6');
   if (lowerName.includes('hip thrust')) return PlaceHolderImages.find(i => i.id === 'l7');
-  if (lowerName.includes('glute bridge')) return PlaceHolderImages.find(i => i.id === 'l8');
+  if (lowerName.includes('glute bridge')) return PlaceHolderImages.find(i => i.id === 'glutebridge');
   if (lowerName.includes('sumo deadlift')) return PlaceHolderImages.find(i => i.id === 'l9');
-  if (lowerName.includes('hip adduction')) return PlaceHolderImages.find(i => i.id === 'l10');
-  if (lowerName.includes('sumo squat')) return PlaceHolderImages.find(i => i.id === 'l11');
-  if (lowerName.includes('side lunge')) return PlaceHolderImages.find(i => i.id === 'l12');
+  if (lowerName.includes('hip adduction')) return PlaceHolderImages.find(i => i.id === 'hipadductionmachine');
+  if (lowerName.includes('sumo squat')) return PlaceHolderImages.find(i => i.id === 'sumosquat');
+  if (lowerName.includes('side lunge')) return PlaceHolderImages.find(i => i.id === 'sidelunge');
   if (lowerName.includes('leg extension')) return PlaceHolderImages.find(i => i.id === 'legextension');
   if (lowerName.includes('barbell squat')) return PlaceHolderImages.find(i => i.id === 'squat');
   if (lowerName.includes('leg press')) return PlaceHolderImages.find(i => i.id === 'leg-press');
@@ -87,7 +86,7 @@ const getImageForCategory = (name: string, category: string) => {
   if (lowerName.includes('straight bar pushdown')) return PlaceHolderImages.find(i => i.id === 'straightbarpushdown');
   if (lowerName.includes('triceps kickback')) return PlaceHolderImages.find(i => i.id === 'tricepskickback');
 
-  return PlaceHolderImages.find(i => i.id === 'hero'); // ultimate fallback
+  return PlaceHolderImages.find(i => i.id === 'hero');
 };
 
 export const EXERCISES: Exercise[] = [
