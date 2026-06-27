@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap, Scissors } from "lucide-react";
@@ -60,7 +59,6 @@ export default function OnboardingPage() {
     setTimeout(() => {
       const weight = Number(formData.weight);
       const height = Number(formData.height);
-      const age = Number(formData.age);
       const waist = Number(formData.waist);
       const neck = Number(formData.neck);
       const hip = Number(formData.hip);
