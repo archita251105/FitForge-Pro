@@ -15,8 +15,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useAuth } from "@/firebase";
-import { signOut } from "firebase/auth";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 interface WorkoutSession {
   id: string;
@@ -35,11 +35,18 @@ export default function Dashboard() {
   const { toast } = useToast();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const firestore = useFirestore();
   
-  const [profile, setProfile] = useState<any>(null);
   const [waterIntake, setWaterIntake] = useState(0);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+
+  // Use Firestore doc as source of truth for profile
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, "users", user.uid);
+  }, [firestore, user]);
+  
+  const { data: profile } = useDoc(profileRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -48,11 +55,6 @@ export default function Dashboard() {
     }
 
     if (user) {
-      const savedProfile = localStorage.getItem(`userProfile_${user.uid}`);
-      if (savedProfile) {
-        setProfile(JSON.parse(savedProfile));
-      }
-
       const savedSessions = JSON.parse(localStorage.getItem(`fitforge_sessions_${user.uid}`) || "[]");
       setSessions(savedSessions);
 
@@ -70,8 +72,8 @@ export default function Dashboard() {
     localStorage.setItem(`fitforge_water_${user.uid}`, newAmount.toString());
   };
 
-  const getBodyFatCategory = (bf: number, gender: string) => {
-    if (!bf) return "N/A";
+  const getBodyFatCategory = (bf: number | undefined, gender: string | undefined) => {
+    if (bf === undefined || bf === null) return "N/A";
     if (gender === "male") {
       if (bf < 14) return "Lean";
       if (bf <= 17) return "Fit";
@@ -99,18 +101,17 @@ export default function Dashboard() {
   const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
   const todaySteps = todaySessions.reduce((acc, s) => acc + s.steps, 0);
   
-  // Weekly Stats
-  const last7Days = sessions.filter(s => {
-    const date = new Date(s.date);
-    const now = new Date();
-    return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
-  });
-
   const chartData = [...sessions].slice(0, 7).reverse().map(s => ({
     name: new Date(s.date).toLocaleDateString('en-US', { weekday: 'short' }),
     steps: s.steps,
     calories: s.calories
   }));
+
+  const last7Days = sessions.filter(s => {
+    const date = new Date(s.date);
+    const now = new Date();
+    return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
+  });
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -119,7 +120,7 @@ export default function Dashboard() {
         <div>
           <p className="text-sm text-muted-foreground">Welcome back,</p>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            {user.displayName || "Athlete"} <span className="text-xl">👋</span>
+            {profile?.name || user.displayName || "Athlete"} <span className="text-xl">👋</span>
           </h1>
         </div>
         <div className="flex gap-2">
@@ -233,7 +234,7 @@ export default function Dashboard() {
                 />
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground text-center">Track your consistency locally.</p>
+            <p className="text-[10px] text-muted-foreground text-center">Track your consistency.</p>
           </GlassCard>
 
           <GlassCard className="p-6">
@@ -243,7 +244,7 @@ export default function Dashboard() {
                 <Target className="text-accent w-6 h-6" />
               </div>
               <div>
-                <p className="font-bold text-lg">{profile?.finalGoal || 'Performance'}</p>
+                <p className="font-bold text-lg">{profile?.fitnessGoal || 'Performance'}</p>
                 <p className="text-xs text-muted-foreground">Personal goal set</p>
               </div>
             </div>

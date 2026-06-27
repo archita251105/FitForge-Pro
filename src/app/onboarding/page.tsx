@@ -71,12 +71,10 @@ export default function OnboardingPage() {
 
     let bf = 0;
     if (formData.gender === "male") {
-      // Male: 86.010 * log10(waist - neck) - 70.041 * log10(height) + 36.76
       const diff = w - n;
       if (diff <= 0) return 0;
       bf = 86.010 * Math.log10(diff) - 70.041 * Math.log10(h) + 36.76;
     } else {
-      // Female: 163.205 * log10(waist + hip - neck) - 97.684 * log10(height) - 78.387
       const sum = w + hip - n;
       if (sum <= 0) return 0;
       bf = 163.205 * Math.log10(sum) - 97.684 * Math.log10(h) - 78.387;
@@ -86,19 +84,18 @@ export default function OnboardingPage() {
 
   const runAssessment = () => {
     setLoading(true);
-    // Simulate a brief calculation delay for UX
     setTimeout(() => {
       const bmi = calculateBMI();
       const bodyFat = calculateBodyFat();
       let suggested = "Muscle Gain";
-      let rationale = "Your metrics are in the normal range. Focusing on building muscle will improve your metabolic health and body composition.";
+      let rationale = "Your metrics are in the normal range. Focusing on building muscle will improve your metabolic health.";
 
       if (bmi < 18.5) {
         suggested = "Weight Gain";
-        rationale = "Your BMI indicates you are underweight. We recommend a focus on healthy weight gain through nutrition and strength training.";
+        rationale = "Your BMI indicates you are underweight. We recommend focusing on healthy mass gain.";
       } else if (bmi >= 25) {
         suggested = "Fat Loss";
-        rationale = "Your metrics indicate you are in the overweight category. A focus on fat loss will help reach a healthier weight range.";
+        rationale = "Your metrics indicate you are in the overweight category. A focus on fat loss will reach a healthier range.";
       }
 
       updateFormData({ 
@@ -113,22 +110,15 @@ export default function OnboardingPage() {
   };
 
   const handleFinish = async () => {
-    if (!user) return;
+    if (!user || !db) return;
     setLoading(true);
     
     try {
       const bmi = calculateBMI();
       const bodyFat = calculateBodyFat();
-      const profileData = {
-        ...formData,
-        bmi,
-        bodyFatPercentage: bodyFat,
-        updatedAt: serverTimestamp(),
-      };
-
-      // Update Firestore profile
-      const userRef = doc(db, "users", user.uid);
-      await updateDoc(userRef, {
+      
+      const updatePayload = {
+        name: formData.name,
         age: Number(formData.age),
         gender: formData.gender,
         heightCm: Number(formData.height),
@@ -140,11 +130,16 @@ export default function OnboardingPage() {
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
         bodyFatPercentage: bodyFat,
+        bmi: bmi,
         updatedAt: serverTimestamp(),
-      });
+      };
 
-      // Maintain local storage compatibility for current offline UI
-      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(profileData));
+      // Update Firestore profile
+      const userRef = doc(db, "users", user.uid);
+      await updateDoc(userRef, updatePayload);
+
+      // Save standardized payload to local storage
+      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updatePayload));
       
       router.push("/dashboard");
     } catch (error) {
@@ -212,7 +207,6 @@ export default function OnboardingPage() {
                     <SelectContent>
                       <SelectItem value="male">Male</SelectItem>
                       <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
