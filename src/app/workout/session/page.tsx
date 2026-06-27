@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   X, Timer, CheckCircle2, ChevronRight, 
-  Dumbbell, Play, Pause, RotateCcw, Footprints, AlertTriangle
+  Dumbbell, Play, Pause, RotateCcw, Footprints, AlertTriangle,
+  Flame
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/firebase";
@@ -47,6 +48,7 @@ export default function WorkoutSessionPage() {
   const [isActive, setIsActive] = useState(true);
   const [completedSets, setCompletedSets] = useState<boolean[]>([]);
   const [gymSteps, setGymSteps] = useState<string>("");
+  const [gymCalories, setGymCalories] = useState<string>("");
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   
   // Total stats for the final report
@@ -143,7 +145,9 @@ export default function WorkoutSessionPage() {
 
     // Calculate metrics
     const durationMinutes = Math.floor(seconds / 60);
-    const calories = Math.floor((durationMinutes * 4.5) + (totalCompletedSets * 2));
+    const calculatedCalories = Math.floor((durationMinutes * 4.5) + (totalCompletedSets * 2));
+    
+    const calories = parseInt(gymCalories) || calculatedCalories;
     const steps = parseInt(gymSteps) || 0;
     const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
 
@@ -257,19 +261,35 @@ export default function WorkoutSessionPage() {
         </div>
 
         {isLastExercise && allSetsDone && (
-          <GlassCard className="p-6 space-y-4 bg-primary/5 border-primary/10">
-            <div className="flex items-center gap-2 mb-2">
-              <Footprints className="w-4 h-4 text-primary" />
-              <Label className="text-xs font-bold uppercase">Gym Steps Taken</Label>
+          <GlassCard className="p-6 space-y-6 bg-primary/5 border-primary/10">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Footprints className="w-4 h-4 text-primary" />
+                <Label className="text-xs font-bold uppercase">Gym Steps Taken</Label>
+              </div>
+              <Input 
+                type="number"
+                placeholder="e.g. 500"
+                value={gymSteps}
+                onChange={(e) => setGymSteps(e.target.value.replace(/\D/g, ""))}
+                className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+              />
             </div>
-            <Input 
-              type="number"
-              placeholder="e.g. 500"
-              value={gymSteps}
-              onChange={(e) => setGymSteps(e.target.value.replace(/\D/g, ""))}
-              className="bg-white/5 border-white/10 h-12 text-lg font-bold"
-            />
-            <p className="text-[10px] text-muted-foreground italic">Enter steps only from this session</p>
+            
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Flame className="w-4 h-4 text-accent" />
+                <Label className="text-xs font-bold uppercase">Calories Burned</Label>
+              </div>
+              <Input 
+                type="number"
+                placeholder="e.g. 350"
+                value={gymCalories}
+                onChange={(e) => setGymCalories(e.target.value.replace(/\D/g, ""))}
+                className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+              />
+            </div>
+            <p className="text-[10px] text-muted-foreground italic text-center">Manually enter your session metrics for precise tracking.</p>
           </GlassCard>
         )}
       </div>
