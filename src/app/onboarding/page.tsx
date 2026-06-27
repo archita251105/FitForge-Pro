@@ -37,7 +37,6 @@ export default function OnboardingPage() {
     suggestedGoal: "",
     rationale: "",
     finalGoal: "",
-    bodyFatPercentage: 0,
   });
 
   useEffect(() => {
@@ -54,55 +53,29 @@ export default function OnboardingPage() {
     setFormData((prev) => ({ ...prev, ...data }));
   };
 
-  const calculateBMI = () => {
-    const heightM = Number(formData.height) / 100;
-    const weightKg = Number(formData.weight);
-    if (!heightM || !weightKg) return 0;
-    return parseFloat((weightKg / (heightM * heightM)).toFixed(1));
-  };
-
-  const calculateBodyFat = () => {
-    const h = Number(formData.height);
-    const w = Number(formData.waist);
-    const n = Number(formData.neck);
-    const hip = Number(formData.hip);
-
-    if (!h || !w || !n) return 0;
-
-    let bf = 0;
-    if (formData.gender === "male") {
-      const diff = w - n;
-      if (diff <= 0) return 0;
-      bf = 86.010 * Math.log10(diff) - 70.041 * Math.log10(h) + 36.76;
-    } else {
-      const sum = w + hip - n;
-      if (sum <= 0) return 0;
-      bf = 163.205 * Math.log10(sum) - 97.684 * Math.log10(h) - 78.387;
-    }
-    return parseFloat(bf.toFixed(1));
-  };
-
   const runAssessment = () => {
     setLoading(true);
     setTimeout(() => {
-      const bmi = calculateBMI();
-      const bodyFat = calculateBodyFat();
-      let suggested = "Muscle Gain";
-      let rationale = "Your metrics are in the normal range. Focusing on building muscle will improve your metabolic health.";
+      // Basic heuristic assessment without BMI/Body Fat
+      const weight = Number(formData.weight);
+      const height = Number(formData.height);
+      const ratio = weight / (height / 100);
 
-      if (bmi < 18.5) {
+      let suggested = "Muscle Gain";
+      let rationale = "Focusing on building lean tissue will improve your metabolic baseline and performance.";
+
+      if (ratio < 30) {
         suggested = "Weight Gain";
-        rationale = "Your BMI indicates you are underweight. We recommend focusing on healthy mass gain.";
-      } else if (bmi >= 25) {
+        rationale = "Your profile suggests a focus on building mass and increasing overall energy availability.";
+      } else if (ratio > 50) {
         suggested = "Fat Loss";
-        rationale = "Your metrics indicate you are in the overweight category. A focus on fat loss will reach a healthier range.";
+        rationale = "A structured fat loss approach will help optimize your power-to-weight ratio.";
       }
 
       updateFormData({ 
         suggestedGoal: suggested, 
         rationale: rationale,
-        finalGoal: suggested,
-        bodyFatPercentage: bodyFat
+        finalGoal: suggested
       });
       setStep("assessment");
       setLoading(false);
@@ -114,9 +87,6 @@ export default function OnboardingPage() {
     setLoading(true);
     
     try {
-      const bmi = calculateBMI();
-      const bodyFat = calculateBodyFat();
-      
       const updatePayload = {
         name: formData.name,
         age: Number(formData.age),
@@ -129,8 +99,6 @@ export default function OnboardingPage() {
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
-        bodyFatPercentage: bodyFat,
-        bmi: bmi,
         updatedAt: serverTimestamp(),
       };
 
@@ -225,8 +193,8 @@ export default function OnboardingPage() {
         {step === "metrics" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
             <div className="text-center">
-              <h1 className="text-3xl font-bold mb-2">Physical Assessment</h1>
-              <p className="text-muted-foreground">US Navy Body Fat calculation requires these measurements.</p>
+              <h1 className="text-3xl font-bold mb-2">Physical Metrics</h1>
+              <p className="text-muted-foreground">Please provide your current body measurements.</p>
             </div>
             <GlassCard className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -325,7 +293,7 @@ export default function OnboardingPage() {
                   disabled={!formData.height || !formData.weight || !formData.waist || !formData.neck || (formData.gender === 'female' && !formData.hip) || loading}
                   onClick={runAssessment}
                 >
-                  {loading ? "Analyzing..." : "Analyze Body"} <Activity className="ml-2 w-4 h-4" />
+                  {loading ? "Analyzing..." : "Analyze Profile"} <Activity className="ml-2 w-4 h-4" />
                 </Button>
               </div>
             </GlassCard>
@@ -338,22 +306,11 @@ export default function OnboardingPage() {
               <div className="w-20 h-20 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center mx-auto mb-6">
                 <Zap className="text-primary w-10 h-10 animate-pulse" />
               </div>
-              <h1 className="text-3xl font-bold mb-2">Assessment Results</h1>
-              <p className="text-muted-foreground">Our intelligent system has analyzed your stats.</p>
+              <h1 className="text-3xl font-bold mb-2">Profile Assessment</h1>
+              <p className="text-muted-foreground">Analysis based on your physical metrics.</p>
             </div>
             
             <GlassCard className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">BMI</p>
-                  <p className="text-2xl font-black text-primary">{calculateBMI()}</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">Body Fat</p>
-                  <p className="text-2xl font-black text-accent">{formData.bodyFatPercentage}%</p>
-                </div>
-              </div>
-
               <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-2">
                 <p className="text-sm font-bold flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> Recommended Goal</p>
                 <p className="text-xl font-bold">{formData.suggestedGoal}</p>
@@ -362,7 +319,7 @@ export default function OnboardingPage() {
 
               <div className="flex gap-4">
                 <Button variant="outline" className="flex-1 rounded-full border-white/10" onClick={() => setStep("metrics")}>
-                   Recalculate
+                   Edit Metrics
                 </Button>
                 <Button 
                   className="flex-[2] rounded-full h-auto py-4" 

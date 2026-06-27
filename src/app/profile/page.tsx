@@ -80,42 +80,11 @@ export default function ProfilePage() {
     setFormData((prev) => ({ ...prev, ...data }));
   };
 
-  const calculateBMI = () => {
-    const heightM = Number(formData.height) / 100;
-    const weightKg = Number(formData.weight);
-    if (!heightM || !weightKg) return 0;
-    return parseFloat((weightKg / (heightM * heightM)).toFixed(1));
-  };
-
-  const calculateBodyFat = () => {
-    const h = Number(formData.height);
-    const w = Number(formData.waist);
-    const n = Number(formData.neck);
-    const hip = Number(formData.hip);
-
-    if (!h || !w || !n) return 0;
-
-    let bf = 0;
-    if (formData.gender === "male") {
-      const diff = w - n;
-      if (diff <= 0) return 0;
-      bf = 86.010 * Math.log10(diff) - 70.041 * Math.log10(h) + 36.76;
-    } else {
-      const sum = w + hip - n;
-      if (sum <= 0) return 0;
-      bf = 163.205 * Math.log10(sum) - 97.684 * Math.log10(h) - 78.387;
-    }
-    return parseFloat(bf.toFixed(1));
-  };
-
   const handleSave = async () => {
     if (!user) return;
     setLoading(true);
     
     try {
-      const bmi = calculateBMI();
-      const bodyFat = calculateBodyFat();
-      
       const updateData = {
         name: formData.name,
         age: Number(formData.age),
@@ -128,19 +97,13 @@ export default function ProfilePage() {
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
-        bodyFatPercentage: bodyFat,
-        bmi: bmi,
         updatedAt: serverTimestamp(),
       };
 
       await updateDoc(doc(db, "users", user.uid), updateData);
       
       // Update local storage for immediate UI reflected in current session
-      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify({
-        ...formData,
-        bmi,
-        bodyFatPercentage: bodyFat,
-      }));
+      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updateData));
 
       toast({
         title: "Profile Updated",
@@ -184,7 +147,7 @@ export default function ProfilePage() {
             </div>
             <div className="text-center">
               <h2 className="text-xl font-bold">{formData.name}</h2>
-              <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Body Metrics Lab</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Physical Profile</p>
             </div>
           </div>
 

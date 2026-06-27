@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -456,14 +457,6 @@
           "type": "number",
           "description": "The user's weight in kilograms on this specific date."
         },
-        "bmi": {
-          "type": "number",
-          "description": "The user's Body Mass Index (BMI) calculated for this date."
-        },
-        "bodyFatPercentage": {
-          "type": "number",
-          "description": "The estimated body fat percentage. (Optional)"
-        },
         "imageUrl": {
           "type": "string",
           "description": "URL to a progress photo uploaded by the user. (Optional)",
@@ -484,7 +477,6 @@
         "userId",
         "date",
         "weightKg",
-        "bmi",
         "createdAt"
       ]
     },
@@ -965,6 +957,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed with strong adherence to the core design principles, particularly Authorization Independence and QAPs (Rules are not Filters), to ensure a secure, scalable, and debuggable system for FitForge Pro. User-specific data is strictly segregated under individual user paths, while global template data is kept in top-level collections.\n\n**Authorization Independence via Denormalization:**\n\n1.  **Path-Based Ownership:** For all user-specific data (UserProfile, UserWeeklySchedule, WorkoutSession, ProgressLog, NutritionLog, StepLog), the data is stored within a subcollection rooted at `/users/{userId}/`. The `{userId}` wildcard in the path directly corresponds to the authenticated user's UID (`request.auth.uid`). This critical structural choice means that Firebase Security Rules can authorize access to any document or subcollection simply by checking `request.auth.uid == userId` against the path. There is no need for `get()` calls to check parent documents or denormalized fields on subcollections for authorization, thus completely eliminating hierarchical authorization dependencies. For example, accessing `/users/{userId}/profile` can be secured by `allow read, write: if request.auth.uid == userId;` where `userId` is obtained directly from the request path.\n2.  **Explicit UserID in Documents:** Although the path provides authorization, key user-owned documents (e.g., WorkoutSession, ProgressLog) also contain a `userId` field. This denormalization further aids in client-side querying and provides an additional layer for rule validation (though primarily for data integrity or client-side convenience, not rule independence, as the path is sufficient).\n3.  **Global Data Independence:** Collections like `exercises`, `workoutTemplates`, and `workoutPlanTemplates` are global and read-only for all authenticated users (with write access for theoretical admins). Their security posture is uniform and does not depend on any user-specific attributes or parent documents, making their authorization entirely independent.\n\n**Support for QAPs (Rules are not Filters):**\n\n1.  **Structural Segregation for User Data:** By placing all user-specific data under `/users/{userId}/`, the data itself is physically segregated. When a client performs a `list` operation (e.g., `db.collection('users').doc(auth.currentUser.uid).collection('workoutSessions').get()`), Firestore automatically scopes the query to only the authenticated user's sessions. The security rule for this path can then simply `allow list: if request.auth.uid == userId;`. This ensures that `list` queries cannot accidentally expose data from other users, and security rules do not need to contain complex `where` clauses to filter results, which is a common cause of rule-breaking. The structure intrinsically filters the data, fulfilling the QAP.\n2.  **Homogeneous Security Posture for Global Data:** The `exercises`, `workoutTemplates`, and `workoutPlanTemplates` collections contain documents that all share the same security requirements (read-only for all authenticated users). This allows efficient `list` queries on these collections without any filtering at the security rule level, as all documents are intended to be globally accessible (read-wise). For example, `db.collection('exercises').get()` will retrieve all exercises, and the rule `allow read: if request.auth != null;` is perfectly valid and efficient."
+    "reasoning": "..."
   }
 }
