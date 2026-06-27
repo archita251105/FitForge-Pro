@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -39,7 +38,6 @@ export default function Dashboard() {
   const [waterIntake, setWaterIntake] = useState(0);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
-  // Use Firestore doc as source of truth for profile
   const profileRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, "users", user.uid);
@@ -79,7 +77,6 @@ export default function Dashboard() {
     );
   }
 
-  // Compute Today's Stats
   const today = new Date().toDateString();
   const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === today);
   const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
@@ -99,7 +96,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background pb-32">
-      {/* Header */}
       <div className="pt-8 px-6 mb-8 flex items-center justify-between">
         <div>
           <p className="text-sm text-muted-foreground">Welcome back,</p>
@@ -132,7 +128,6 @@ export default function Dashboard() {
       </div>
 
       <div className="px-6 space-y-10">
-        {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
@@ -153,8 +148,7 @@ export default function Dashboard() {
           </GlassCard>
         </div>
 
-        {/* Main Banner / Active Workout */}
-        <Link href="/workout" className="block">
+        <Link href="/workout" className="block mt-10">
           <GlassCard className="bg-gradient-to-br from-primary/30 to-background/50 border-primary/20 p-6 flex justify-between items-center group">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary text-[10px] font-bold uppercase tracking-widest text-white">Daily Training</div>
@@ -167,7 +161,6 @@ export default function Dashboard() {
           </GlassCard>
         </Link>
 
-        {/* Completion Summary */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <GlassCard className="p-6">
             <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Training Frequency</h3>
@@ -208,7 +201,6 @@ export default function Dashboard() {
           </GlassCard>
         </div>
 
-        {/* Weekly Activity Chart */}
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
@@ -240,7 +232,6 @@ export default function Dashboard() {
           </div>
         </GlassCard>
 
-        {/* Water & Streak */}
         <div className="grid grid-cols-2 gap-6">
            <GlassCard className="p-4 relative overflow-hidden">
               <div className="flex justify-between items-start mb-4">
@@ -267,7 +258,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Bottom Nav */}
       <nav className="fixed bottom-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-background/80 border-t border-white/5">
         <div className="flex justify-between items-center max-w-lg mx-auto">
           <Link href="/dashboard" className="flex flex-col items-center gap-1 text-primary">

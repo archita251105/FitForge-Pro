@@ -51,7 +51,6 @@ export default function WorkoutSessionPage() {
   const [gymCalories, setGymCalories] = useState<string>("");
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   
-  // Total stats for the final report
   const [totalCompletedSets, setTotalCompletedSets] = useState(0);
   const [totalPlannedSets, setTotalPlannedSets] = useState(0);
 
@@ -70,7 +69,6 @@ export default function WorkoutSessionPage() {
       const parsed = JSON.parse(data);
       setRoutine(parsed);
       
-      // Calculate total planned sets for the whole routine
       let total = 0;
       parsed.exercises.forEach((ex: Exercise) => {
         const match = ex.sets.match(/\d+/);
@@ -78,7 +76,6 @@ export default function WorkoutSessionPage() {
       });
       setTotalPlannedSets(total);
 
-      // Initialize current exercise sets
       if (parsed.exercises[0]) {
         const setMatch = parsed.exercises[0].sets.match(/\d+/);
         const setCount = setMatch ? parseInt(setMatch[0]) : 3;
@@ -110,7 +107,6 @@ export default function WorkoutSessionPage() {
   const currentExercise = routine?.exercises[currentIndex];
   const allSetsDone = completedSets.length > 0 && completedSets.every(s => s);
   
-  // Progress calculation
   const progress = totalPlannedSets > 0 ? (totalCompletedSets / totalPlannedSets) * 100 : 0;
 
   const handleToggleSet = (idx: number) => {
@@ -119,7 +115,6 @@ export default function WorkoutSessionPage() {
     newSets[idx] = !newSets[idx];
     setCompletedSets(newSets);
     
-    // Update total completed sets
     setTotalCompletedSets(prev => wasCompleted ? prev - 1 : prev + 1);
   };
 
@@ -128,7 +123,6 @@ export default function WorkoutSessionPage() {
     if (currentIndex < routine.exercises.length - 1) {
       const nextIdx = currentIndex + 1;
       setCurrentIndex(nextIdx);
-      // Initialize sets for next exercise
       const setMatch = routine.exercises[nextIdx].sets.match(/\d+/);
       const setCount = setMatch ? parseInt(setMatch[0]) : 3;
       setCompletedSets(new Array(setCount).fill(false));
@@ -143,11 +137,10 @@ export default function WorkoutSessionPage() {
   const handleFinish = () => {
     if (!routine || !allSetsDone || !user) return;
 
-    // Calculate metrics
     const durationMinutes = Math.floor(seconds / 60);
-    const calculatedCalories = Math.floor((durationMinutes * 4.5) + (totalCompletedSets * 2));
     
-    const calories = parseInt(gymCalories) || calculatedCalories;
+    // User explicitly requested manual entry only, so we default to 0 if empty
+    const calories = parseInt(gymCalories) || 0;
     const steps = parseInt(gymSteps) || 0;
     const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
 
@@ -167,7 +160,6 @@ export default function WorkoutSessionPage() {
       status: "completed"
     };
 
-    // Save to user-scoped localStorage
     const storageKey = `fitforge_sessions_${user.uid}`;
     const existingSessions = JSON.parse(localStorage.getItem(storageKey) || "[]");
     localStorage.setItem(storageKey, JSON.stringify([sessionData, ...existingSessions]));
@@ -188,7 +180,6 @@ export default function WorkoutSessionPage() {
 
   return (
     <div className="min-h-screen bg-background p-6 flex flex-col">
-      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <Button 
           variant="ghost" 
@@ -205,7 +196,6 @@ export default function WorkoutSessionPage() {
         <div className="w-10 h-10" />
       </div>
 
-      {/* Progress */}
       <div className="mb-8 space-y-2">
         <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>Overall Effort</span>
