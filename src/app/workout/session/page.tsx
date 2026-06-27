@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { 
   X, Timer, CheckCircle2, ChevronRight, 
   Dumbbell, Play, Pause, RotateCcw, Footprints, AlertTriangle,
-  Flame
+  Flame, Clock
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/firebase";
@@ -49,6 +50,7 @@ export default function WorkoutSessionPage() {
   const [completedSets, setCompletedSets] = useState<boolean[]>([]);
   const [gymSteps, setGymSteps] = useState<string>("");
   const [gymCalories, setGymCalories] = useState<string>("");
+  const [gymDuration, setGymDuration] = useState<string>("");
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   
   const [totalCompletedSets, setTotalCompletedSets] = useState(0);
@@ -137,9 +139,10 @@ export default function WorkoutSessionPage() {
   const handleFinish = () => {
     if (!routine || !allSetsDone || !user) return;
 
-    const durationMinutes = Math.floor(seconds / 60);
+    // Use manual duration if provided, otherwise fallback to the active timer
+    const manualMinutes = parseInt(gymDuration);
+    const durationMinutes = !isNaN(manualMinutes) ? manualMinutes : Math.floor(seconds / 60);
     
-    // User explicitly requested manual entry only, so we default to 0 if empty
     const calories = parseInt(gymCalories) || 0;
     const steps = parseInt(gymSteps) || 0;
     const completionPercentage = Math.round((totalCompletedSets / totalPlannedSets) * 100);
@@ -168,7 +171,7 @@ export default function WorkoutSessionPage() {
     
     toast({
       title: "Workout saved successfully",
-      description: `Burned ${calories} kcal and tracked ${steps} steps.`,
+      description: `Logged ${durationMinutes} min, ${calories} kcal and ${steps} steps.`,
     });
 
     router.push("/dashboard");
@@ -252,34 +255,50 @@ export default function WorkoutSessionPage() {
 
         {isLastExercise && allSetsDone && (
           <GlassCard className="p-6 space-y-6 bg-primary/5 border-primary/10">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Footprints className="w-4 h-4 text-primary" />
-                <Label className="text-xs font-bold uppercase">Gym Steps Taken</Label>
+            <div className="grid grid-cols-1 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <Label className="text-xs font-bold uppercase">Duration (Minutes)</Label>
+                </div>
+                <Input 
+                  type="number"
+                  placeholder={`Logged: ${Math.floor(seconds / 60)}`}
+                  value={gymDuration}
+                  onChange={(e) => setGymDuration(e.target.value.replace(/\D/g, ""))}
+                  className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+                />
               </div>
-              <Input 
-                type="number"
-                placeholder="e.g. 500"
-                value={gymSteps}
-                onChange={(e) => setGymSteps(e.target.value.replace(/\D/g, ""))}
-                className="bg-white/5 border-white/10 h-12 text-lg font-bold"
-              />
-            </div>
-            
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4 text-accent" />
-                <Label className="text-xs font-bold uppercase">Calories Burned</Label>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Footprints className="w-4 h-4 text-blue-400" />
+                  <Label className="text-xs font-bold uppercase">Gym Steps Taken</Label>
+                </div>
+                <Input 
+                  type="number"
+                  placeholder="e.g. 500"
+                  value={gymSteps}
+                  onChange={(e) => setGymSteps(e.target.value.replace(/\D/g, ""))}
+                  className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+                />
               </div>
-              <Input 
-                type="number"
-                placeholder="e.g. 350"
-                value={gymCalories}
-                onChange={(e) => setGymCalories(e.target.value.replace(/\D/g, ""))}
-                className="bg-white/5 border-white/10 h-12 text-lg font-bold"
-              />
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-accent" />
+                  <Label className="text-xs font-bold uppercase">Calories Burned</Label>
+                </div>
+                <Input 
+                  type="number"
+                  placeholder="e.g. 350"
+                  value={gymCalories}
+                  onChange={(e) => setGymCalories(e.target.value.replace(/\D/g, ""))}
+                  className="bg-white/5 border-white/10 h-12 text-lg font-bold"
+                />
+              </div>
             </div>
-            <p className="text-[10px] text-muted-foreground italic text-center">Manually enter your session metrics for precise tracking.</p>
+            <p className="text-[10px] text-muted-foreground italic text-center">Manually confirm your session metrics for precise tracking.</p>
           </GlassCard>
         )}
       </div>
