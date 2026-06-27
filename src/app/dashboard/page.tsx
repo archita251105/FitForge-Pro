@@ -131,7 +131,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="px-6 space-y-6">
+      <div className="px-6 space-y-10">
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 gap-4">
           <GlassCard className="p-4 space-y-2">
@@ -154,7 +154,7 @@ export default function Dashboard() {
         </div>
 
         {/* Main Banner / Active Workout */}
-        <Link href="/workout">
+        <Link href="/workout" className="block">
           <GlassCard className="bg-gradient-to-br from-primary/30 to-background/50 border-primary/20 p-6 flex justify-between items-center group">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary text-[10px] font-bold uppercase tracking-widest text-white">Daily Training</div>
@@ -168,7 +168,7 @@ export default function Dashboard() {
         </Link>
 
         {/* Completion Summary */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <GlassCard className="p-6">
             <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Training Frequency</h3>
             <div className="flex items-end justify-between mb-4">
@@ -241,7 +241,7 @@ export default function Dashboard() {
         </GlassCard>
 
         {/* Water & Streak */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-6">
            <GlassCard className="p-4 relative overflow-hidden">
               <div className="flex justify-between items-start mb-4">
                 <div className="p-2 bg-blue-500/20 rounded-xl"><Droplets className="text-blue-400 w-5 h-5" /></div>
