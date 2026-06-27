@@ -37,6 +37,8 @@ export default function OnboardingPage() {
     suggestedGoal: "",
     rationale: "",
     finalGoal: "",
+    bmi: 0,
+    bodyFat: 0,
   });
 
   useEffect(() => {
@@ -56,26 +58,41 @@ export default function OnboardingPage() {
   const runAssessment = () => {
     setLoading(true);
     setTimeout(() => {
-      // Basic heuristic assessment without BMI/Body Fat
       const weight = Number(formData.weight);
       const height = Number(formData.height);
-      const ratio = weight / (height / 100);
+      const age = Number(formData.age);
+      const waist = Number(formData.waist);
+      const neck = Number(formData.neck);
+      const hip = Number(formData.hip);
+
+      // BMI Calculation
+      const bmi = weight / Math.pow(height / 100, 2);
+
+      // Body Fat Calculation (U.S. Navy Method)
+      let bodyFat = 0;
+      if (formData.gender === "male") {
+        bodyFat = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+      } else {
+        bodyFat = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+      }
 
       let suggested = "Muscle Gain";
       let rationale = "Focusing on building lean tissue will improve your metabolic baseline and performance.";
 
-      if (ratio < 30) {
+      if (bmi < 18.5) {
         suggested = "Weight Gain";
-        rationale = "Your profile suggests a focus on building mass and increasing overall energy availability.";
-      } else if (ratio > 50) {
+        rationale = "Your BMI suggests you are underweight. A focus on nutrient-dense mass building is recommended.";
+      } else if (bmi > 25) {
         suggested = "Fat Loss";
-        rationale = "A structured fat loss approach will help optimize your power-to-weight ratio.";
+        rationale = "Optimizing your body composition through fat loss will enhance your power-to-weight ratio.";
       }
 
       updateFormData({ 
         suggestedGoal: suggested, 
         rationale: rationale,
-        finalGoal: suggested
+        finalGoal: suggested,
+        bmi: parseFloat(bmi.toFixed(1)),
+        bodyFat: parseFloat(Math.max(0, bodyFat).toFixed(1))
       });
       setStep("assessment");
       setLoading(false);
@@ -99,16 +116,14 @@ export default function OnboardingPage() {
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
+        bmi: formData.bmi,
+        bodyFat: formData.bodyFat,
         updatedAt: serverTimestamp(),
       };
 
-      // Update Firestore profile
       const userRef = doc(db, "users", user.uid);
       await updateDoc(userRef, updatePayload);
-
-      // Save standardized payload to local storage
       localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updatePayload));
-      
       router.push("/dashboard");
     } catch (error) {
       console.error("Failed to save profile:", error);
@@ -311,6 +326,17 @@ export default function OnboardingPage() {
             </div>
             
             <GlassCard className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">BMI</p>
+                  <p className="text-2xl font-bold">{formData.bmi}</p>
+                </div>
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Body Fat</p>
+                  <p className="text-2xl font-bold">{formData.bodyFat}%</p>
+                </div>
+              </div>
+
               <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-2">
                 <p className="text-sm font-bold flex items-center gap-2"><Check className="w-4 h-4 text-primary" /> Recommended Goal</p>
                 <p className="text-xl font-bold">{formData.suggestedGoal}</p>

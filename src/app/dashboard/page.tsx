@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,7 +8,8 @@ import { Progress } from "@/components/ui/progress";
 import { 
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
-  Dumbbell, Target, Plus, Settings, Utensils
+  Dumbbell, Target, Plus, Settings, Utensils,
+  Ruler
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -145,6 +147,27 @@ export default function Dashboard() {
             </div>
             <p className="text-xl font-bold">{todayCalories}</p>
             <p className="text-[10px] text-muted-foreground">From workout activity</p>
+          </GlassCard>
+        </div>
+
+        {/* BMI & Body Fat Quick Stats */}
+        <div className="grid grid-cols-2 gap-4">
+          <GlassCard className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-500/20 rounded-lg"><Ruler className="text-blue-400 w-4 h-4" /></div>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">BMI Index</span>
+            </div>
+            <p className="text-xl font-bold">{profile?.bmi || "0.0"}</p>
+            <p className="text-[10px] text-muted-foreground">Ratio: {profile?.heightCm}cm/{profile?.currentWeightKg}kg</p>
+          </GlassCard>
+          
+          <GlassCard className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-purple-500/20 rounded-lg"><Activity className="text-purple-400 w-4 h-4" /></div>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Body Fat</span>
+            </div>
+            <p className="text-xl font-bold">{profile?.bodyFat || "0.0"}%</p>
+            <p className="text-[10px] text-muted-foreground">Estimated (Navy Method)</p>
           </GlassCard>
         </div>
 

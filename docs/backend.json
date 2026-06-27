@@ -31,6 +31,26 @@
           "type": "number",
           "description": "The user's most recently recorded weight in kilograms."
         },
+        "bmi": {
+          "type": "number",
+          "description": "Calculated Body Mass Index."
+        },
+        "bodyFat": {
+          "type": "number",
+          "description": "Estimated body fat percentage."
+        },
+        "waistCm": {
+          "type": "number",
+          "description": "User's waist circumference in cm."
+        },
+        "neckCm": {
+          "type": "number",
+          "description": "User's neck circumference in cm."
+        },
+        "hipCm": {
+          "type": "number",
+          "description": "User's hip circumference in cm (primary for females)."
+        },
         "activityLevel": {
           "type": "string",
           "description": "The user's self-reported activity level (e.g., 'Sedentary', 'Lightly Active', 'Moderately Active', 'Very Active')."
@@ -667,296 +687,15 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Collection to root all user-specific data. The document ID for the UserProfile is the same as the userId. This enables direct, path-based authorization. Includes denormalized 'id' for authorization independence.",
+          "description": "Collection to root all user-specific data.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/profile",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores core personal information and fitness preferences for a user. The document ID is the 'userId' from the path, ensuring a 1:1 mapping and path-based ownership. Includes denormalized 'id' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/exercises/{exerciseId}",
-        "definition": {
-          "entityName": "Exercise",
-          "schema": {
-            "$ref": "#/backend/entities/Exercise"
-          },
-          "description": "A global, read-only collection of predefined exercises. Accessible to all authenticated users. 'id' is used for unique identification.",
-          "params": [
-            {
-              "name": "exerciseId",
-              "description": "The unique identifier for a specific exercise."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/workoutTemplates/{workoutTemplateId}",
-        "definition": {
-          "entityName": "WorkoutTemplate",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutTemplate"
-          },
-          "description": "A global, read-only collection of predefined workout templates (e.g., 'Push Workout'). Accessible to all authenticated users. 'id' is used for unique identification.",
-          "params": [
-            {
-              "name": "workoutTemplateId",
-              "description": "The unique identifier for a specific workout template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/workoutTemplates/{workoutTemplateId}/workoutTemplateExercises/{workoutTemplateExerciseId}",
-        "definition": {
-          "entityName": "WorkoutTemplateExercise",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutTemplateExercise"
-          },
-          "description": "Details for exercises included within a specific WorkoutTemplate. Inherits security from its parent WorkoutTemplate.",
-          "params": [
-            {
-              "name": "workoutTemplateId",
-              "description": "The unique identifier for the parent workout template."
-            },
-            {
-              "name": "workoutTemplateExerciseId",
-              "description": "The unique identifier for a specific exercise within the workout template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/workoutPlanTemplates/{workoutPlanTemplateId}",
-        "definition": {
-          "entityName": "WorkoutPlanTemplate",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutPlanTemplate"
-          },
-          "description": "A global, read-only collection of predefined weekly workout plan templates (e.g., 'Fat Loss Weekly Plan'). Accessible to all authenticated users. 'id' is used for unique identification.",
-          "params": [
-            {
-              "name": "workoutPlanTemplateId",
-              "description": "The unique identifier for a specific workout plan template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/workoutPlanTemplates/{workoutPlanTemplateId}/workoutPlanDailyActivities/{workoutPlanDailyActivityId}",
-        "definition": {
-          "entityName": "WorkoutPlanDailyActivity",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutPlanDailyActivity"
-          },
-          "description": "Specifies a daily activity within a WorkoutPlanTemplate. Inherits security from its parent WorkoutPlanTemplate.",
-          "params": [
-            {
-              "name": "workoutPlanTemplateId",
-              "description": "The unique identifier for the parent workout plan template."
-            },
-            {
-              "name": "workoutPlanDailyActivityId",
-              "description": "The unique identifier for a specific daily activity within the plan template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/weeklySchedules/{userWeeklyScheduleId}",
-        "definition": {
-          "entityName": "UserWeeklySchedule",
-          "schema": {
-            "$ref": "#/backend/entities/UserWeeklySchedule"
-          },
-          "description": "Records the specific weekly workout plan currently active for a user. Owner is determined by '{userId}' in the path. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "userWeeklyScheduleId",
-              "description": "The unique identifier for a specific user's weekly schedule."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/workoutSessions/{workoutSessionId}",
-        "definition": {
-          "entityName": "WorkoutSession",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutSession"
-          },
-          "description": "Logs a specific instance of a user completing a workout template. Owner is determined by '{userId}' in the path. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "workoutSessionId",
-              "description": "The unique identifier for a specific workout session."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/workoutSessions/{workoutSessionId}/exerciseLogs/{workoutSessionExerciseLogId}",
-        "definition": {
-          "entityName": "WorkoutSessionExerciseLog",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutSessionExerciseLog"
-          },
-          "description": "Logs details for a specific exercise performed within a WorkoutSession. Inherits user ownership from parent path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "workoutSessionId",
-              "description": "The unique identifier for the parent workout session."
-            },
-            {
-              "name": "workoutSessionExerciseLogId",
-              "description": "The unique identifier for a specific exercise log within the workout session."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/workoutSessions/{workoutSessionId}/exerciseLogs/{workoutSessionExerciseLogId}/setLogs/{workoutSessionSetLogId}",
-        "definition": {
-          "entityName": "WorkoutSessionSetLog",
-          "schema": {
-            "$ref": "#/backend/entities/WorkoutSessionSetLog"
-          },
-          "description": "Logs details for an individual set performed for an exercise within a WorkoutSessionExerciseLog. Inherits user ownership from parent path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "workoutSessionId",
-              "description": "The unique identifier for the parent workout session."
-            },
-            {
-              "name": "workoutSessionExerciseLogId",
-              "description": "The unique identifier for the parent exercise log within the workout session."
-            },
-            {
-              "name": "workoutSessionSetLogId",
-              "description": "The unique identifier for a specific set log within an exercise log."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/progressLogs/{progressLogId}",
-        "definition": {
-          "entityName": "ProgressLog",
-          "schema": {
-            "$ref": "#/backend/entities/ProgressLog"
-          },
-          "description": "Records periodic body metrics and progress details for a user. Owner is determined by '{userId}' in the path. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "progressLogId",
-              "description": "The unique identifier for a specific progress log entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/nutritionLogs/{nutritionLogId}",
-        "definition": {
-          "entityName": "NutritionLog",
-          "schema": {
-            "$ref": "#/backend/entities/NutritionLog"
-          },
-          "description": "Records daily calorie intake, estimated burn, water intake, and food entries for a user. Owner is determined by '{userId}' in the path. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "nutritionLogId",
-              "description": "The unique identifier for a specific daily nutrition log."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/nutritionLogs/{nutritionLogId}/foodEntries/{foodEntryId}",
-        "definition": {
-          "entityName": "FoodEntry",
-          "schema": {
-            "$ref": "#/backend/entities/FoodEntry"
-          },
-          "description": "Represents an individual food item consumed, linked to a daily NutritionLog. Inherits user ownership from parent path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "nutritionLogId",
-              "description": "The unique identifier for the parent daily nutrition log."
-            },
-            {
-              "name": "foodEntryId",
-              "description": "The unique identifier for a specific food entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/stepLogs/{stepLogId}",
-        "definition": {
-          "entityName": "StepLog",
-          "schema": {
-            "$ref": "#/backend/entities/StepLog"
-          },
-          "description": "Records daily step count and related metrics for a user. Owner is determined by '{userId}' in the path. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
-            },
-            {
-              "name": "stepLogId",
-              "description": "The unique identifier for a specific daily step log."
+              "description": "The unique identifier of the user."
             }
           ]
         }
       }
-    ],
-    "reasoning": "..."
+    ]
   }
 }

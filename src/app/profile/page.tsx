@@ -34,6 +34,8 @@ export default function ProfilePage() {
     activityLevel: "moderately_active",
     experienceLevel: "Beginner",
     finalGoal: "",
+    bmi: 0,
+    bodyFat: 0,
   });
 
   useEffect(() => {
@@ -62,6 +64,8 @@ export default function ProfilePage() {
             activityLevel: data.activityLevel || "moderately_active",
             experienceLevel: data.experienceLevel || "Beginner",
             finalGoal: data.fitnessGoal || "",
+            bmi: data.bmi || 0,
+            bodyFat: data.bodyFat || 0,
           });
         }
       } catch (error) {
@@ -77,7 +81,31 @@ export default function ProfilePage() {
   }, [user, isUserLoading, db, router]);
 
   const updateFormData = (data: Partial<typeof formData>) => {
-    setFormData((prev) => ({ ...prev, ...data }));
+    const newData = { ...formData, ...data };
+    
+    // Auto-calculate BMI & Body Fat on metrics change
+    const weight = Number(newData.weight);
+    const height = Number(newData.height);
+    const waist = Number(newData.waist);
+    const neck = Number(newData.neck);
+    const hip = Number(newData.hip);
+
+    if (weight > 0 && height > 0) {
+      const bmi = weight / Math.pow(height / 100, 2);
+      newData.bmi = parseFloat(bmi.toFixed(1));
+    }
+
+    if (waist > 0 && neck > 0 && height > 0) {
+      let bodyFat = 0;
+      if (newData.gender === "male") {
+        bodyFat = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+      } else if (hip > 0) {
+        bodyFat = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+      }
+      newData.bodyFat = parseFloat(Math.max(0, bodyFat).toFixed(1));
+    }
+
+    setFormData(newData);
   };
 
   const handleSave = async () => {
@@ -97,17 +125,17 @@ export default function ProfilePage() {
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
+        bmi: formData.bmi,
+        bodyFat: formData.bodyFat,
         updatedAt: serverTimestamp(),
       };
 
       await updateDoc(doc(db, "users", user.uid), updateData);
-      
-      // Update local storage for immediate UI reflected in current session
       localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updateData));
 
       toast({
         title: "Profile Updated",
-        description: "Your physical metrics and goals have been saved.",
+        description: "Your physical metrics and calculations have been saved.",
       });
       router.push("/dashboard");
     } catch (error) {
@@ -147,7 +175,10 @@ export default function ProfilePage() {
             </div>
             <div className="text-center">
               <h2 className="text-xl font-bold">{formData.name}</h2>
-              <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Physical Profile</p>
+              <div className="flex gap-2 justify-center mt-1">
+                <span className="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full font-bold uppercase">BMI: {formData.bmi}</span>
+                <span className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full font-bold uppercase">Fat: {formData.bodyFat}%</span>
+              </div>
             </div>
           </div>
 
