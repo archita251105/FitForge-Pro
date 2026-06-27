@@ -9,7 +9,7 @@ import {
   Zap, Activity, Flame, Footprints, Droplets, 
   ChevronRight, Calendar, User, BarChart3,
   Dumbbell, Target, Plus, Settings, Utensils,
-  Ruler
+  Ruler, Clock
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -83,6 +83,7 @@ export default function Dashboard() {
   const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === today);
   const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
   const todaySteps = todaySessions.reduce((acc, s) => acc + s.steps, 0);
+  const todayDuration = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   
   const chartData = [...sessions].slice(0, 7).reverse().map(s => ({
     name: new Date(s.date).toLocaleDateString('en-US', { weekday: 'short' }),
@@ -150,24 +151,30 @@ export default function Dashboard() {
           </GlassCard>
         </div>
 
-        {/* BMI & Body Fat Quick Stats */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* BMI, Body Fat & Today's Duration Quick Stats */}
+        <div className="grid grid-cols-3 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-blue-500/20 rounded-lg"><Ruler className="text-blue-400 w-4 h-4" /></div>
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">BMI Index</span>
             </div>
             <p className="text-xl font-bold">{profile?.bmi || "0.0"}</p>
-            <p className="text-[10px] text-muted-foreground">Ratio: {profile?.heightCm}cm/{profile?.currentWeightKg}kg</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">BMI</p>
           </GlassCard>
           
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-purple-500/20 rounded-lg"><Activity className="text-purple-400 w-4 h-4" /></div>
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Body Fat</span>
             </div>
             <p className="text-xl font-bold">{profile?.bodyFat || "0.0"}%</p>
-            <p className="text-[10px] text-muted-foreground">Estimated (Navy Method)</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Body Fat</p>
+          </GlassCard>
+
+          <GlassCard className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-primary/20 rounded-lg"><Clock className="text-primary w-4 h-4" /></div>
+            </div>
+            <p className="text-xl font-bold">{todayDuration}</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Time (min)</p>
           </GlassCard>
         </div>
 

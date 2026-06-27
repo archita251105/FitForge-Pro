@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft, BarChart3, Activity, Calendar, 
   Dumbbell, Trophy, Flame, Footprints, History,
-  Trash2, AlertTriangle, Utensils
+  Trash2, AlertTriangle, Utensils, Clock
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -90,6 +90,7 @@ export default function ProgressPage() {
   const totalWorkouts = sessions.length;
   const totalCalories = sessions.reduce((acc, s) => acc + s.calories, 0);
   const totalSteps = sessions.reduce((acc, s) => acc + s.steps, 0);
+  const totalDuration = sessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   const avgCompletion = totalWorkouts > 0 
     ? Math.round(sessions.reduce((acc, s) => acc + (s.completionPercentage || 0), 0) / totalWorkouts) 
     : 0;
@@ -108,30 +109,44 @@ export default function ProgressPage() {
 
       <div className="px-6 space-y-6">
         {/* Top Metrics Cards */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <GlassCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="p-2 bg-primary/20 rounded-xl"><Trophy className="text-primary w-5 h-5" /></div>
-              <div className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary">
-                Total
-              </div>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Workouts</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Workouts</p>
               <p className="text-2xl font-black">{totalWorkouts}</p>
             </div>
           </GlassCard>
 
           <GlassCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="p-2 bg-accent/20 rounded-xl"><Activity className="text-accent w-5 h-5" /></div>
-              <div className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-                Avg.
-              </div>
+              <div className="p-2 bg-blue-500/20 rounded-xl"><Clock className="text-blue-400 w-5 h-5" /></div>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Completion</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Total Time</p>
+              <p className="text-2xl font-black">{totalDuration}<span className="text-xs text-muted-foreground ml-1">min</span></p>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="p-2 bg-accent/20 rounded-xl"><Activity className="text-accent w-5 h-5" /></div>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Completion</p>
               <p className="text-2xl font-black text-primary">{avgCompletion}%</p>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="p-2 bg-orange-500/20 rounded-xl"><Flame className="text-orange-400 w-5 h-5" /></div>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Calories</p>
+              <p className="text-2xl font-black">{totalCalories.toLocaleString()}</p>
             </div>
           </GlassCard>
         </div>
@@ -192,9 +207,16 @@ export default function ProgressPage() {
                     </div>
                     <div>
                       <h4 className="font-bold text-sm leading-tight">{session.name}</h4>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
-                        {new Date(session.date).toLocaleDateString()} • {session.durationMinutes}m
-                      </p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
+                          {new Date(session.date).toLocaleDateString()}
+                        </p>
+                        <span className="text-white/20 text-[10px]">•</span>
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-primary" />
+                          <span className="text-[10px] text-muted-foreground font-bold uppercase">{session.durationMinutes} min</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
