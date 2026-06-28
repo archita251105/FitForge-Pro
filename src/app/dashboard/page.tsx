@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bar, BarChart, ResponsiveContainer, XAxis } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -76,6 +76,7 @@ export default function Dashboard() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+    // Generate last 7 days of data
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
@@ -91,7 +92,9 @@ export default function Dashboard() {
         steps: totalSteps
       });
     }
-    return result;
+
+    // Filter out days with zero activity to avoid showing rest days in the volume chart
+    return result.filter(day => day.calories > 0 || day.steps > 0);
   }, [sessions]);
 
   if (isUserLoading || !user) {
@@ -250,10 +253,10 @@ export default function Dashboard() {
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (Last 7 Days)</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (Active Days Only)</div>
           </div>
           <div className="h-[200px] w-full">
-            {sessions.length > 0 ? (
+            {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <XAxis 
@@ -262,11 +265,17 @@ export default function Dashboard() {
                     tickLine={false} 
                     tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
                   />
+                  <Tooltip 
+                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }}
+                    itemStyle={{ fontSize: '12px' }}
+                  />
                   <Bar 
                     dataKey="calories" 
                     fill="hsl(var(--primary))" 
                     radius={[4, 4, 0, 0]} 
                     barSize={8}
+                    name="Kcal"
                   />
                   <Bar 
                     dataKey="steps" 
@@ -274,6 +283,7 @@ export default function Dashboard() {
                     radius={[4, 4, 0, 0]} 
                     barSize={8}
                     opacity={0.7}
+                    name="Steps"
                   />
                 </BarChart>
               </ResponsiveContainer>
