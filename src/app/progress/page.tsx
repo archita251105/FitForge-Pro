@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -108,8 +107,8 @@ export default function ProgressPage() {
       </div>
 
       <div className="px-6 space-y-6">
-        {/* Top Metrics Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Top Metrics Cards - Adjusted to 3 columns since Calories is removed */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <GlassCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="p-2 bg-primary/20 rounded-xl"><Trophy className="text-primary w-5 h-5" /></div>
@@ -137,16 +136,6 @@ export default function ProgressPage() {
             <div>
               <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Completion</p>
               <p className="text-2xl font-black text-primary">{avgCompletion}%</p>
-            </div>
-          </GlassCard>
-
-          <GlassCard className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="p-2 bg-orange-500/20 rounded-xl"><Flame className="text-orange-400 w-5 h-5" /></div>
-            </div>
-            <div>
-              <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Calories</p>
-              <p className="text-2xl font-black">{totalCalories.toLocaleString()}</p>
             </div>
           </GlassCard>
         </div>
