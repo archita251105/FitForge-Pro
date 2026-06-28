@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -66,23 +65,28 @@ export default function OnboardingPage() {
 
   const runAssessment = () => {
     setLoading(true);
+    // Simulate assessment delay
     setTimeout(() => {
-      const weight = Number(formData.weight);
-      // Metrics are converted to CM for consistent internal calculations
-      const height = convertToCm(formData.height);
-      const waist = convertToCm(formData.waist);
-      const neck = convertToCm(formData.neck);
-      const hip = convertToCm(formData.hip);
+      const weightKg = Number(formData.weight);
+      const heightCm = convertToCm(formData.height);
+      const waistCm = convertToCm(formData.waist);
+      const neckCm = convertToCm(formData.neck);
+      const hipCm = convertToCm(formData.hip);
+
+      if (heightCm <= 0 || weightKg <= 0) {
+        setLoading(false);
+        return;
+      }
 
       // BMI Calculation
-      const bmi = weight / Math.pow(height / 100, 2);
+      const bmi = weightKg / Math.pow(heightCm / 100, 2);
 
       // Body Fat Calculation (U.S. Navy Method)
       let bodyFat = 0;
       if (formData.gender === "male") {
-        bodyFat = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+        bodyFat = 86.010 * Math.log10(waistCm - neckCm) - 70.041 * Math.log10(heightCm) + 36.76;
       } else {
-        bodyFat = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+        bodyFat = 163.205 * Math.log10(waistCm + hipCm - neckCm) - 97.684 * Math.log10(heightCm) - 78.387;
       }
 
       let suggested = "Muscle Gain";
@@ -93,7 +97,7 @@ export default function OnboardingPage() {
         rationale = "Your BMI suggests you are underweight. A focus on nutrient-dense mass building is recommended.";
       } else if (bmi > 25) {
         suggested = "Fat Loss";
-        rationale = "Optimizing your body composition through fat loss will enhance your power-to-weight ratio.";
+        rationale = "Optimizing your body composition through fat loss will enhance your physical efficiency.";
       }
 
       updateFormData({ 

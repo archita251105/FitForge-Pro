@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -56,7 +55,7 @@ export default function ProfilePage() {
         
         if (docSnap.exists()) {
           const data = docSnap.data();
-          // Initialize in CM as stored in Firestore
+          // Initialize values from stored metric (cm)
           setFormData({
             name: data.name || user.displayName || "",
             age: data.age?.toString() || "",
@@ -109,20 +108,20 @@ export default function ProfilePage() {
     const newData = { ...formData, ...data };
     
     // Auto-calculate BMI & Body Fat on metrics change
-    const getValInCm = (field: keyof typeof formData) => {
-      const val = Number(newData[field]);
+    const getValInCm = (fieldValue: string) => {
+      const val = Number(fieldValue);
       if (!val) return 0;
       return unitSystem === "imperial" ? val * 2.54 : val;
     };
 
-    const weight = Number(newData.weight);
-    const heightCm = getValInCm("height");
-    const waistCm = getValInCm("waist");
-    const neckCm = getValInCm("neck");
-    const hipCm = getValInCm("hip");
+    const weightKg = Number(newData.weight);
+    const heightCm = getValInCm(newData.height);
+    const waistCm = getValInCm(newData.waist);
+    const neckCm = getValInCm(newData.neck);
+    const hipCm = getValInCm(newData.hip);
 
-    if (weight > 0 && heightCm > 0) {
-      const bmi = weight / Math.pow(heightCm / 100, 2);
+    if (weightKg > 0 && heightCm > 0) {
+      const bmi = weightKg / Math.pow(heightCm / 100, 2);
       newData.bmi = parseFloat(bmi.toFixed(1));
     }
 
@@ -144,8 +143,8 @@ export default function ProfilePage() {
     setLoading(true);
     
     try {
-      const getValInCm = (field: keyof typeof formData) => {
-        const val = Number(formData[field]);
+      const getValInCm = (fieldValue: string) => {
+        const val = Number(fieldValue);
         if (!val) return 0;
         return unitSystem === "imperial" ? val * 2.54 : val;
       };
@@ -154,11 +153,11 @@ export default function ProfilePage() {
         name: formData.name,
         age: Number(formData.age),
         gender: formData.gender,
-        heightCm: Number(getValInCm("height").toFixed(1)),
+        heightCm: Number(getValInCm(formData.height).toFixed(1)),
         currentWeightKg: Number(formData.weight),
-        waistCm: Number(getValInCm("waist").toFixed(1)),
-        neckCm: Number(getValInCm("neck").toFixed(1)),
-        hipCm: formData.gender === "female" ? Number(getValInCm("hip").toFixed(1)) : 0,
+        waistCm: Number(getValInCm(formData.waist).toFixed(1)),
+        neckCm: Number(getValInCm(formData.neck).toFixed(1)),
+        hipCm: formData.gender === "female" ? Number(getValInCm(formData.hip).toFixed(1)) : 0,
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
@@ -171,15 +170,15 @@ export default function ProfilePage() {
 
       toast({
         title: "Profile Updated",
-        description: "Your physical metrics and calculations have been saved.",
+        description: "Your health metrics and progress goals have been synced.",
       });
       router.push("/dashboard");
     } catch (error) {
       console.error("Failed to update profile:", error);
       toast({
         variant: "destructive",
-        title: "Update Failed",
-        description: "There was an error saving your profile details.",
+        title: "Sync Error",
+        description: "An error occurred while saving your profile data.",
       });
     } finally {
       setLoading(false);
@@ -352,7 +351,7 @@ export default function ProfilePage() {
               disabled={loading}
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-2" />}
-              Save Changes
+              Save Profile
             </Button>
           </div>
         </GlassCard>

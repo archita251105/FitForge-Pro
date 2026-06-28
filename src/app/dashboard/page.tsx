@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
@@ -109,8 +108,8 @@ export default function Dashboard() {
 
   const todayStr = new Date().toDateString();
   const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === todayStr);
-  const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
-  const todaySteps = todaySessions.reduce((acc, s) => acc + s.steps, 0);
+  const todayCalories = todaySessions.reduce((acc, s) => acc + (s.calories || 0), 0);
+  const todaySteps = todaySessions.reduce((acc, s) => acc + (s.steps || 0), 0);
   const todayDuration = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
 
   const last7DaysCount = sessions.filter(s => {
@@ -160,7 +159,7 @@ export default function Dashboard() {
               <span className="text-[10px] font-bold uppercase text-muted-foreground">Gym Steps</span>
             </div>
             <p className="text-xl font-bold">{todaySteps}</p>
-            <p className="text-[10px] text-muted-foreground">From today's session</p>
+            <p className="text-[10px] text-muted-foreground">From today's activity</p>
           </GlassCard>
           
           <GlassCard className="p-4 space-y-2">
@@ -203,8 +202,8 @@ export default function Dashboard() {
           <GlassCard className="bg-gradient-to-br from-primary/30 to-background/50 border-primary/20 p-6 flex justify-between items-center group">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-primary text-[10px] font-bold uppercase tracking-widest text-white">Daily Training</div>
-              <h2 className="text-2xl font-bold">New Session Available</h2>
-              <p className="text-sm text-muted-foreground">Click to start your custom plan</p>
+              <h2 className="text-2xl font-bold">Start Your Session</h2>
+              <p className="text-sm text-muted-foreground">Access your personalized plan</p>
             </div>
             <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-primary/20">
               <ChevronRight className="w-6 h-6 text-white" />
@@ -255,7 +254,7 @@ export default function Dashboard() {
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (Active Days Only)</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (By Day)</div>
           </div>
           <div className="h-[200px] w-full">
             {chartData.length > 0 ? (
