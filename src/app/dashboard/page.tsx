@@ -93,8 +93,10 @@ export default function Dashboard() {
       });
     }
 
-    // Filter out days with zero activity to avoid showing rest days in the volume chart
-    return result.filter(day => day.calories > 0 || day.steps > 0);
+    // Filter out Sunday explicitly as it is a rest day, and filter out days with zero activity
+    return result.filter(day => 
+      day.name !== 'Sun' && (day.calories > 0 || day.steps > 0)
+    );
   }, [sessions]);
 
   if (isUserLoading || !user) {
