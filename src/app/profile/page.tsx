@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ArrowLeft, Save, User, Ruler, Weight, Scissors, Activity, Loader2 } from "lucide-react";
 import { useUser, useFirestore } from "@/firebase";
 import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+
+type UnitSystem = "metric" | "imperial";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -21,6 +24,7 @@ export default function ProfilePage() {
   
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
   
   const [formData, setFormData] = useState({
     name: "",
@@ -52,6 +56,7 @@ export default function ProfilePage() {
         
         if (docSnap.exists()) {
           const data = docSnap.data();
+          // Initialize in CM as stored in Firestore
           setFormData({
             name: data.name || user.displayName || "",
             age: data.age?.toString() || "",
@@ -80,27 +85,53 @@ export default function ProfilePage() {
     }
   }, [user, isUserLoading, db, router]);
 
+  const convertValue = (val: string, from: UnitSystem, to: UnitSystem) => {
+    const num = Number(val);
+    if (!num) return "";
+    if (from === to) return val;
+    return to === "imperial" ? (num / 2.54).toFixed(1) : (num * 2.54).toFixed(1);
+  };
+
+  const handleUnitToggle = (newSystem: UnitSystem) => {
+    if (newSystem === unitSystem) return;
+    
+    setFormData(prev => ({
+      ...prev,
+      height: convertValue(prev.height, unitSystem, newSystem),
+      waist: convertValue(prev.waist, unitSystem, newSystem),
+      neck: convertValue(prev.neck, unitSystem, newSystem),
+      hip: convertValue(prev.hip, unitSystem, newSystem),
+    }));
+    setUnitSystem(newSystem);
+  };
+
   const updateFormData = (data: Partial<typeof formData>) => {
     const newData = { ...formData, ...data };
     
     // Auto-calculate BMI & Body Fat on metrics change
-    const weight = Number(newData.weight);
-    const height = Number(newData.height);
-    const waist = Number(newData.waist);
-    const neck = Number(newData.neck);
-    const hip = Number(newData.hip);
+    const getValInCm = (field: keyof typeof formData) => {
+      const val = Number(newData[field]);
+      if (!val) return 0;
+      return unitSystem === "imperial" ? val * 2.54 : val;
+    };
 
-    if (weight > 0 && height > 0) {
-      const bmi = weight / Math.pow(height / 100, 2);
+    const weight = Number(newData.weight);
+    const heightCm = getValInCm("height");
+    const waistCm = getValInCm("waist");
+    const neckCm = getValInCm("neck");
+    const hipCm = getValInCm("hip");
+
+    if (weight > 0 && heightCm > 0) {
+      const bmi = weight / Math.pow(heightCm / 100, 2);
       newData.bmi = parseFloat(bmi.toFixed(1));
     }
 
-    if (waist > 0 && neck > 0 && height > 0) {
+    if (waistCm > 0 && neckCm > 0 && heightCm > 0) {
       let bodyFat = 0;
       if (newData.gender === "male") {
-        bodyFat = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
-      } else if (hip > 0) {
-        bodyFat = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+        bodyFat = 86.010 * Math.log10(waistCm - neckCm) - 70.041 * Math.log10(heightCm) + 36.76;
+      } else if (hipCm > 0) {
+        bodyFat = 163.205 * Math.log10(waistCm + hipCm - neckCm) - 97.684 * Math.log10(heightCm) - 78.387;
       }
       newData.bodyFat = parseFloat(Math.max(0, bodyFat).toFixed(1));
     }
@@ -113,15 +144,21 @@ export default function ProfilePage() {
     setLoading(true);
     
     try {
+      const getValInCm = (field: keyof typeof formData) => {
+        const val = Number(formData[field]);
+        if (!val) return 0;
+        return unitSystem === "imperial" ? val * 2.54 : val;
+      };
+
       const updateData = {
         name: formData.name,
         age: Number(formData.age),
         gender: formData.gender,
-        heightCm: Number(formData.height),
+        heightCm: Number(getValInCm("height").toFixed(1)),
         currentWeightKg: Number(formData.weight),
-        waistCm: Number(formData.waist),
-        neckCm: Number(formData.neck),
-        hipCm: formData.gender === "female" ? Number(formData.hip) : 0,
+        waistCm: Number(getValInCm("waist").toFixed(1)),
+        neckCm: Number(getValInCm("neck").toFixed(1)),
+        hipCm: formData.gender === "female" ? Number(getValInCm("hip").toFixed(1)) : 0,
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
@@ -131,7 +168,6 @@ export default function ProfilePage() {
       };
 
       await updateDoc(doc(db, "users", user.uid), updateData);
-      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updateData));
 
       toast({
         title: "Profile Updated",
@@ -166,6 +202,15 @@ export default function ProfilePage() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="text-3xl font-bold tracking-tighter">Your Profile</h1>
+        </div>
+
+        <div className="flex justify-center mb-4">
+          <Tabs value={unitSystem} onValueChange={(v) => handleUnitToggle(v as UnitSystem)}>
+            <TabsList className="bg-white/5 border border-white/10">
+              <TabsTrigger value="metric">Metric (cm)</TabsTrigger>
+              <TabsTrigger value="imperial">Imperial (in)</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         <GlassCard className="space-y-6">
@@ -218,7 +263,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary" /> Height (cm)</Label>
+                <Label className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary" /> Height ({unitSystem === "metric" ? "cm" : "in"})</Label>
                 <Input 
                   type="number" 
                   value={formData.height} 
@@ -239,7 +284,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Waist (cm)</Label>
+                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Waist ({unitSystem === "metric" ? "cm" : "in"})</Label>
                 <Input 
                   type="number" 
                   value={formData.waist} 
@@ -248,7 +293,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-accent" /> Neck (cm)</Label>
+                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-accent" /> Neck ({unitSystem === "metric" ? "cm" : "in"})</Label>
                 <Input 
                   type="number" 
                   value={formData.neck} 
@@ -260,7 +305,7 @@ export default function ProfilePage() {
 
             {formData.gender === "female" && (
               <div className="space-y-2">
-                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Hip (cm)</Label>
+                <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Hip ({unitSystem === "metric" ? "cm" : "in"})</Label>
                 <Input 
                   type="number" 
                   value={formData.hip} 

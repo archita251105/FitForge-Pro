@@ -8,12 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ChevronRight, ChevronLeft, Check, Activity, Weight, Ruler, Zap, Scissors } from "lucide-react";
 import { useUser, useFirestore } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 type OnboardingStep = "profile" | "metrics" | "assessment" | "goal";
+type UnitSystem = "metric" | "imperial";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export default function OnboardingPage() {
   
   const [step, setStep] = useState<OnboardingStep>("profile");
   const [loading, setLoading] = useState(false);
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
   
   const [formData, setFormData] = useState({
     name: "",
@@ -55,14 +58,21 @@ export default function OnboardingPage() {
     setFormData((prev) => ({ ...prev, ...data }));
   };
 
+  const convertToCm = (val: string) => {
+    const num = Number(val);
+    if (!num) return 0;
+    return unitSystem === "imperial" ? num * 2.54 : num;
+  };
+
   const runAssessment = () => {
     setLoading(true);
     setTimeout(() => {
       const weight = Number(formData.weight);
-      const height = Number(formData.height);
-      const waist = Number(formData.waist);
-      const neck = Number(formData.neck);
-      const hip = Number(formData.hip);
+      // Metrics are converted to CM for consistent internal calculations
+      const height = convertToCm(formData.height);
+      const waist = convertToCm(formData.waist);
+      const neck = convertToCm(formData.neck);
+      const hip = convertToCm(formData.hip);
 
       // BMI Calculation
       const bmi = weight / Math.pow(height / 100, 2);
@@ -76,7 +86,7 @@ export default function OnboardingPage() {
       }
 
       let suggested = "Muscle Gain";
-      let rationale = "Focusing on building lean tissue will improve your metabolic baseline and performance.";
+      let rationale = "Building lean tissue will improve your metabolic baseline and performance.";
 
       if (bmi < 18.5) {
         suggested = "Weight Gain";
@@ -107,11 +117,11 @@ export default function OnboardingPage() {
         name: formData.name,
         age: Number(formData.age),
         gender: formData.gender,
-        heightCm: Number(formData.height),
+        heightCm: Number(convertToCm(formData.height).toFixed(1)),
         currentWeightKg: Number(formData.weight),
-        waistCm: Number(formData.waist),
-        neckCm: Number(formData.neck),
-        hipCm: formData.gender === "female" ? Number(formData.hip) : 0,
+        waistCm: Number(convertToCm(formData.waist).toFixed(1)),
+        neckCm: Number(convertToCm(formData.neck).toFixed(1)),
+        hipCm: formData.gender === "female" ? Number(convertToCm(formData.hip).toFixed(1)) : 0,
         activityLevel: formData.activityLevel,
         experienceLevel: formData.experienceLevel,
         fitnessGoal: formData.finalGoal,
@@ -122,7 +132,6 @@ export default function OnboardingPage() {
 
       const userRef = doc(db, "users", user.uid);
       await updateDoc(userRef, updatePayload);
-      localStorage.setItem(`userProfile_${user.uid}`, JSON.stringify(updatePayload));
       router.push("/dashboard");
     } catch (error) {
       console.error("Failed to save profile:", error);
@@ -210,13 +219,23 @@ export default function OnboardingPage() {
               <h1 className="text-3xl font-bold mb-2">Physical Metrics</h1>
               <p className="text-muted-foreground">Please provide your current body measurements.</p>
             </div>
+            
+            <div className="flex justify-center mb-4">
+              <Tabs value={unitSystem} onValueChange={(v) => setUnitSystem(v as UnitSystem)}>
+                <TabsList className="bg-white/5 border border-white/10">
+                  <TabsTrigger value="metric">Metric (cm)</TabsTrigger>
+                  <TabsTrigger value="imperial">Imperial (in)</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
             <GlassCard className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary" /> Height (cm)</Label>
+                  <Label className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary" /> Height ({unitSystem === "metric" ? "cm" : "in"})</Label>
                   <Input 
                     type="number" 
-                    placeholder="175" 
+                    placeholder={unitSystem === "metric" ? "175" : "69"} 
                     value={formData.height} 
                     onChange={(e) => updateFormData({ height: e.target.value })}
                     className="bg-white/5 border-white/10"
@@ -236,20 +255,20 @@ export default function OnboardingPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Waist (cm)</Label>
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Waist ({unitSystem === "metric" ? "cm" : "in"})</Label>
                   <Input 
                     type="number" 
-                    placeholder="80" 
+                    placeholder={unitSystem === "metric" ? "80" : "31"} 
                     value={formData.waist} 
                     onChange={(e) => updateFormData({ waist: e.target.value })}
                     className="bg-white/5 border-white/10"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-accent" /> Neck (cm)</Label>
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-accent" /> Neck ({unitSystem === "metric" ? "cm" : "in"})</Label>
                   <Input 
                     type="number" 
-                    placeholder="40" 
+                    placeholder={unitSystem === "metric" ? "40" : "15"} 
                     value={formData.neck} 
                     onChange={(e) => updateFormData({ neck: e.target.value })}
                     className="bg-white/5 border-white/10"
@@ -259,10 +278,10 @@ export default function OnboardingPage() {
 
               {formData.gender === "female" && (
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Hip (cm)</Label>
+                  <Label className="flex items-center gap-2"><Scissors className="w-4 h-4 text-primary" /> Hip ({unitSystem === "metric" ? "cm" : "in"})</Label>
                   <Input 
                     type="number" 
-                    placeholder="90" 
+                    placeholder={unitSystem === "metric" ? "90" : "35"} 
                     value={formData.hip} 
                     onChange={(e) => updateFormData({ hip: e.target.value })}
                     className="bg-white/5 border-white/10"
@@ -366,18 +385,19 @@ export default function OnboardingPage() {
             <GlassCard className="space-y-6">
               <RadioGroup value={formData.finalGoal} onValueChange={(v) => updateFormData({ finalGoal: v })} className="space-y-3">
                 {["Weight Gain", "Muscle Gain", "Fat Loss", "Weight Loss"].map((goal) => (
-                  <label 
-                    key={goal}
-                    className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
-                      formData.finalGoal === goal ? "bg-primary/10 border-primary ring-1 ring-primary" : "bg-white/5 border-white/10"
-                    }`}
-                  >
-                    <span className="font-semibold">{goal}</span>
-                    <RadioGroupItem value={goal} className="sr-only" />
-                    {formData.suggestedGoal === goal && (
-                      <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Recommended</span>
-                    )}
-                  </label>
+                  <div key={goal}>
+                    <label 
+                      className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
+                        formData.finalGoal === goal ? "bg-primary/10 border-primary ring-1 ring-primary" : "bg-white/5 border-white/10"
+                      }`}
+                    >
+                      <span className="font-semibold">{goal}</span>
+                      <RadioGroupItem value={goal} className="sr-only" />
+                      {formData.suggestedGoal === goal && (
+                        <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Recommended</span>
+                      )}
+                    </label>
+                  </div>
                 ))}
               </RadioGroup>
 
