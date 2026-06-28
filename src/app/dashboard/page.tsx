@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -71,6 +71,29 @@ export default function Dashboard() {
     localStorage.setItem(`fitforge_water_${user.uid}`, newAmount.toString());
   };
 
+  const chartData = useMemo(() => {
+    const result = [];
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toDateString();
+
+      const dailySessions = sessions.filter(s => new Date(s.date).toDateString() === dateStr);
+      const totalKcal = dailySessions.reduce((acc, s) => acc + (s.calories || 0), 0);
+      const totalSteps = dailySessions.reduce((acc, s) => acc + (s.steps || 0), 0);
+
+      result.push({
+        name: date.toLocaleDateString('en-US', { weekday: 'short' }),
+        calories: totalKcal,
+        steps: totalSteps
+      });
+    }
+    return result;
+  }, [sessions]);
+
   if (isUserLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -79,23 +102,17 @@ export default function Dashboard() {
     );
   }
 
-  const today = new Date().toDateString();
-  const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === today);
+  const todayStr = new Date().toDateString();
+  const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === todayStr);
   const todayCalories = todaySessions.reduce((acc, s) => acc + s.calories, 0);
   const todaySteps = todaySessions.reduce((acc, s) => acc + s.steps, 0);
   const todayDuration = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
-  
-  const chartData = [...sessions].slice(0, 7).reverse().map(s => ({
-    name: new Date(s.date).toLocaleDateString('en-US', { weekday: 'short' }),
-    steps: s.steps,
-    calories: s.calories
-  }));
 
-  const last7Days = sessions.filter(s => {
+  const last7DaysCount = sessions.filter(s => {
     const date = new Date(s.date);
     const now = new Date();
     return (now.getTime() - date.getTime()) < (7 * 24 * 60 * 60 * 1000);
-  });
+  }).length;
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -151,7 +168,6 @@ export default function Dashboard() {
           </GlassCard>
         </div>
 
-        {/* BMI, Body Fat & Today's Duration Quick Stats */}
         <div className="grid grid-cols-3 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
@@ -201,14 +217,14 @@ export default function Dashboard() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-muted-foreground">This Week</p>
-                <p className="text-xl font-bold">{last7Days.length}</p>
+                <p className="text-xl font-bold">{last7DaysCount}</p>
               </div>
             </div>
             <div className="flex gap-1 h-2 mb-2">
               {[...Array(7)].map((_, i) => (
                 <div 
                   key={i} 
-                  className={`flex-1 rounded-full ${i < last7Days.length ? 'bg-primary' : 'bg-white/5'}`} 
+                  className={`flex-1 rounded-full ${i < last7DaysCount ? 'bg-primary' : 'bg-white/5'}`} 
                 />
               ))}
             </div>
@@ -234,10 +250,10 @@ export default function Dashboard() {
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal vs Steps</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (Last 7 Days)</div>
           </div>
           <div className="h-[200px] w-full">
-            {chartData.length > 0 ? (
+            {sessions.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <XAxis 
@@ -250,7 +266,14 @@ export default function Dashboard() {
                     dataKey="calories" 
                     fill="hsl(var(--primary))" 
                     radius={[4, 4, 0, 0]} 
-                    barSize={16}
+                    barSize={8}
+                  />
+                  <Bar 
+                    dataKey="steps" 
+                    fill="hsl(var(--accent))" 
+                    radius={[4, 4, 0, 0]} 
+                    barSize={8}
+                    opacity={0.7}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -277,11 +300,11 @@ export default function Dashboard() {
            
            <GlassCard className="p-4">
               <div className="p-2 bg-orange-500/20 rounded-xl w-fit mb-4"><Zap className="text-orange-400 w-5 h-5" /></div>
-              <p className="text-2xl font-bold">{last7Days.length}</p>
+              <p className="text-2xl font-bold">{last7DaysCount}</p>
               <p className="text-[10px] text-muted-foreground uppercase font-bold">Weekly Streak</p>
               <div className="mt-2 flex gap-0.5">
                 {[1,2,3,4,5,6,7].map(d => (
-                  <div key={d} className={`h-1 flex-1 rounded-full ${d <= last7Days.length ? 'bg-orange-500' : 'bg-white/5'}`} />
+                  <div key={d} className={`h-1 flex-1 rounded-full ${d <= last7DaysCount ? 'bg-orange-500' : 'bg-white/5'}`} />
                 ))}
               </div>
            </GlassCard>
