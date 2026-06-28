@@ -55,7 +55,7 @@ export default function ProfilePage() {
         
         if (docSnap.exists()) {
           const data = docSnap.data();
-          // Initialize values from stored metric (cm)
+          // Metrics are stored in CM/KG. We initialize them based on current unitSystem.
           setFormData({
             name: data.name || user.displayName || "",
             age: data.age?.toString() || "",
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       let bodyFat = 0;
       if (newData.gender === "male") {
         bodyFat = 86.010 * Math.log10(waistCm - neckCm) - 70.041 * Math.log10(heightCm) + 36.76;
-      } else if (hipCm > 0) {
+      } else if (hipCm > 0 || newData.gender === "female") {
         bodyFat = 163.205 * Math.log10(waistCm + hipCm - neckCm) - 97.684 * Math.log10(heightCm) - 78.387;
       }
       newData.bodyFat = parseFloat(Math.max(0, bodyFat).toFixed(1));

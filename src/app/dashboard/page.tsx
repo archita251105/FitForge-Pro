@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip, CartesianGrid } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -71,31 +71,30 @@ export default function Dashboard() {
   };
 
   const chartData = useMemo(() => {
-    const result = [];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const currentDay = now.getDay(); // 0 is Sunday, 1 is Monday...
+    
+    // Find the Monday of the current week
+    const diff = now.getDate() - currentDay + (currentDay === 0 ? -6 : 1);
+    const monday = new Date(now.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
 
-    // Generate last 7 days of data
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
+    return days.map((day, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
       const dateStr = date.toDateString();
 
       const dailySessions = sessions.filter(s => new Date(s.date).toDateString() === dateStr);
       const totalKcal = dailySessions.reduce((acc, s) => acc + (s.calories || 0), 0);
       const totalSteps = dailySessions.reduce((acc, s) => acc + (s.steps || 0), 0);
 
-      result.push({
-        name: date.toLocaleDateString('en-US', { weekday: 'short' }),
+      return {
+        name: day,
         calories: totalKcal,
         steps: totalSteps
-      });
-    }
-
-    // Filter out Sunday explicitly as it is a rest day, and filter out days with zero activity
-    return result.filter(day => 
-      day.name !== 'Sun' && (day.calories > 0 || day.steps > 0)
-    );
+      };
+    });
   }, [sessions]);
 
   if (isUserLoading || !user) {
@@ -254,45 +253,40 @@ export default function Dashboard() {
         <GlassCard className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Kcal & Steps (By Day)</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mon-Sat Intensity</div>
           </div>
           <div className="h-[200px] w-full">
-            {chartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
-                  <XAxis 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
-                  />
-                  <Tooltip 
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                    contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }}
-                    itemStyle={{ fontSize: '12px' }}
-                  />
-                  <Bar 
-                    dataKey="calories" 
-                    fill="hsl(var(--primary))" 
-                    radius={[4, 4, 0, 0]} 
-                    barSize={8}
-                    name="Kcal"
-                  />
-                  <Bar 
-                    dataKey="steps" 
-                    fill="hsl(var(--accent))" 
-                    radius={[4, 4, 0, 0]} 
-                    barSize={8}
-                    opacity={0.7}
-                    name="Steps"
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center border border-dashed border-white/10 rounded-2xl text-muted-foreground text-xs italic">
-                No session data yet. Start your first workout!
-              </div>
-            )}
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis 
+                  dataKey="name" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
+                />
+                <Tooltip 
+                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }}
+                  itemStyle={{ fontSize: '12px' }}
+                />
+                <Bar 
+                  dataKey="calories" 
+                  fill="hsl(var(--primary))" 
+                  radius={[4, 4, 0, 0]} 
+                  barSize={12}
+                  name="Kcal"
+                />
+                <Bar 
+                  dataKey="steps" 
+                  fill="hsl(var(--accent))" 
+                  radius={[4, 4, 0, 0]} 
+                  barSize={12}
+                  opacity={0.7}
+                  name="Steps"
+                />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </GlassCard>
 
