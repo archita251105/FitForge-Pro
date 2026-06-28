@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 interface MealTemplate {
   type: string;
@@ -56,27 +57,23 @@ const MEAL_TEMPLATES: MealTemplate[] = [
 export default function NutritionPage() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
-  const [profile, setProfile] = useState<any>(null);
+  const firestore = useFirestore();
+
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, "users", user.uid);
+  }, [firestore, user]);
+
+  const { data: profile, isLoading: isProfileLoading } = useDoc(profileRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push("/login");
       return;
     }
-
-    if (user) {
-      const profileStr = localStorage.getItem(`userProfile_${user.uid}`);
-      if (profileStr) {
-        try {
-          setProfile(JSON.parse(profileStr));
-        } catch (e) {
-          console.error("Failed to parse user profile", e);
-        }
-      }
-    }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || isProfileLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-primary">
         <Utensils className="w-8 h-8 animate-pulse" />
@@ -85,36 +82,56 @@ export default function NutritionPage() {
   }
 
   // Calculation Logic
-  const weight = profile?.currentWeightKg || profile?.weight || 75; // Fallback to 75kg
-  const goal = profile?.finalGoal || profile?.suggestedGoal || "Muscle Gain";
+  const weight = profile?.currentWeightKg || 75; // Fallback to 75kg
+  const goal = profile?.fitnessGoal || "Muscle Gain";
 
-  // Protein Multiplier Logic
+  // Physiological Calculation Multipliers
   let proteinMultiplier = 2.0;
   let calorieMultiplier = 30;
+  let carbRatio = 0.45;
+  let fatRatio = 0.25;
   let goalTitle = "Balanced Performance";
   let summary = "Maintaining a steady energy balance for optimal performance.";
+  let mealAdvice = "Focus on balanced meals with moderate portions.";
 
-  if (goal === "Fat Loss" || goal === "Weight Loss") {
-    proteinMultiplier = 2.2; // High protein to preserve muscle in deficit
-    calorieMultiplier = 24;
+  if (goal === "Weight Loss") {
+    proteinMultiplier = 2.4; // Extremely high to prevent catabolism in significant deficit
+    calorieMultiplier = 22; // Aggressive deficit
+    carbRatio = 0.35;
+    fatRatio = 0.25;
+    goalTitle = "Lean Transformation";
+    summary = "Prioritizing aggressive fat loss while preserving as much lean tissue as possible.";
+    mealAdvice = "Focus on high-volume, low-calorie foods like green vegetables and lean proteins.";
+  } else if (goal === "Fat Loss") {
+    proteinMultiplier = 2.2; // High protein to preserve muscle in moderate deficit
+    calorieMultiplier = 26; // Moderate deficit
+    carbRatio = 0.40;
+    fatRatio = 0.30;
     goalTitle = "Sculpt & Shred";
     summary = "Focused on high protein density to preserve lean muscle while burning fat.";
+    mealAdvice = "Maintain a moderate deficit. Keep protein high and fiber intake consistent.";
   } else if (goal === "Muscle Gain") {
     proteinMultiplier = 2.2; // High protein for synthesis
-    calorieMultiplier = 38;
+    calorieMultiplier = 36; // Surplus
+    carbRatio = 0.50;
+    fatRatio = 0.25;
     goalTitle = "Power & Growth";
     summary = "High energy availability to fuel heavy lifting and maximize muscle growth.";
+    mealAdvice = "Fuel your workouts with complex carbs and ensure a steady stream of protein.";
   } else if (goal === "Weight Gain") {
     proteinMultiplier = 1.8; // Lower ratio to allow more room for energy-dense carbs/fats
-    calorieMultiplier = 42;
+    calorieMultiplier = 42; // Heavy surplus
+    carbRatio = 0.55;
+    fatRatio = 0.25;
     goalTitle = "Anabolic Mass";
     summary = "Nutrient-dense approach focusing on frequent meals to overcome a fast metabolism.";
+    mealAdvice = "Incorporate healthy fats and liquid calories (shakes) to hit high energy targets.";
   }
 
   const dailyProtein = Math.round(weight * proteinMultiplier);
   const dailyCalories = Math.round(weight * calorieMultiplier);
-  const dailyCarbs = Math.round((dailyCalories * 0.45) / 4);
-  const dailyFats = Math.round((dailyCalories * 0.25) / 9);
+  const dailyCarbs = Math.round((dailyCalories * carbRatio) / 4);
+  const dailyFats = Math.round((dailyCalories * fatRatio) / 9);
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -163,7 +180,7 @@ export default function NutritionPage() {
           <GlassCard className="p-4 bg-blue-500/5 border-blue-500/10">
             <div className="flex items-center gap-2 mb-2">
               <Beef className="w-4 h-4 text-blue-400" />
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Protein (2.2g/kg)</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Protein ({proteinMultiplier}g/kg)</span>
             </div>
             <p className="text-xl font-bold">{dailyProtein}g</p>
           </GlassCard>
@@ -177,7 +194,10 @@ export default function NutritionPage() {
               <span>{dailyCarbs}g</span>
             </div>
             <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-              <div className="h-full bg-primary w-[70%]" />
+              <div 
+                className="h-full bg-primary transition-all duration-1000" 
+                style={{ width: `${carbRatio * 100}%` }} 
+              />
             </div>
           </div>
           <div className="space-y-1">
@@ -186,7 +206,10 @@ export default function NutritionPage() {
               <span>{dailyFats}g</span>
             </div>
             <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-              <div className="h-full bg-accent w-[40%]" />
+              <div 
+                className="h-full bg-accent transition-all duration-1000" 
+                style={{ width: `${fatRatio * 100}%` }} 
+              />
             </div>
           </div>
         </div>
@@ -194,7 +217,7 @@ export default function NutritionPage() {
         {/* Meal Chart */}
         <div className="space-y-4">
           <h3 className="text-lg font-bold flex items-center gap-2">
-            <Info className="w-5 h-5 text-primary" /> Daily Meal Chart
+            <Info className="w-5 h-5 text-primary" /> Goal-Specific Meal Chart
           </h3>
           <div className="space-y-4">
             {MEAL_TEMPLATES.map((meal, idx) => {
@@ -220,7 +243,7 @@ export default function NutritionPage() {
                   <ul className="space-y-2">
                     {meal.items.map((item, i) => (
                       <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <div className="w-1 h-1 rounded-full bg-primary/50" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-primary/50" />
                         {item}
                       </li>
                     ))}
@@ -238,7 +261,7 @@ export default function NutritionPage() {
             <span className="font-bold text-sm">Coach's Pro Tip</span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Since your goal is {goal}, hitting your {dailyProtein}g protein target is critical for {goal.includes('Gain') ? 'building new tissue' : 'protecting existing muscle'}. Try to spread your protein intake evenly across these 4 meals for maximum absorption.
+            {mealAdvice} Since your goal is {goal}, hitting your {dailyProtein}g protein target is critical for {goal.includes('Gain') ? 'building new tissue' : 'protecting existing muscle'}.
           </p>
         </GlassCard>
       </div>
