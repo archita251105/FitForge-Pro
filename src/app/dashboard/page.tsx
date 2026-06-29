@@ -72,27 +72,32 @@ export default function Dashboard() {
 
   const chartData = useMemo(() => {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const now = new Date();
-    const currentDay = now.getDay(); // 0 is Sunday, 1 is Monday...
+    const today = new Date();
+    const currentDayOfWeek = today.getDay(); // 0 is Sunday
     
     // Find the Monday of the current week
-    const diff = now.getDate() - currentDay + (currentDay === 0 ? -6 : 1);
-    const monday = new Date(now.setDate(diff));
+    const monday = new Date(today);
+    const diff = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
+    monday.setDate(today.getDate() + diff);
     monday.setHours(0, 0, 0, 0);
 
-    return days.map((day, index) => {
+    return days.map((dayName, index) => {
       const date = new Date(monday);
       date.setDate(monday.getDate() + index);
       const dateStr = date.toDateString();
 
       const dailySessions = sessions.filter(s => new Date(s.date).toDateString() === dateStr);
-      const totalKcal = dailySessions.reduce((acc, s) => acc + (s.calories || 0), 0);
-      const totalSteps = dailySessions.reduce((acc, s) => acc + (s.steps || 0), 0);
+      const totalKcal = dailySessions.reduce((acc, s) => acc + (Number(s.calories) || 0), 0);
+      const totalSteps = dailySessions.reduce((acc, s) => acc + (Number(s.steps) || 0), 0);
+      const avgCompletion = dailySessions.length > 0 
+        ? Math.round(dailySessions.reduce((acc, s) => acc + (Number(s.completionPercentage) || 0), 0) / dailySessions.length) 
+        : 0;
 
       return {
-        name: day,
+        name: dayName,
         calories: totalKcal,
-        steps: totalSteps
+        steps: totalSteps,
+        completion: avgCompletion
       };
     });
   }, [sessions]);
@@ -107,9 +112,9 @@ export default function Dashboard() {
 
   const todayStr = new Date().toDateString();
   const todaySessions = sessions.filter(s => new Date(s.date).toDateString() === todayStr);
-  const todayCalories = todaySessions.reduce((acc, s) => acc + (s.calories || 0), 0);
-  const todaySteps = todaySessions.reduce((acc, s) => acc + (s.steps || 0), 0);
-  const todayDuration = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
+  const todayCalories = todaySessions.reduce((acc, s) => acc + (Number(s.calories) || 0), 0);
+  const todaySteps = todaySessions.reduce((acc, s) => acc + (Number(s.steps) || 0), 0);
+  const todayDuration = todaySessions.reduce((acc, s) => acc + (Number(s.durationMinutes) || 0), 0);
 
   const last7DaysCount = sessions.filter(s => {
     const date = new Date(s.date);
@@ -157,7 +162,7 @@ export default function Dashboard() {
               <div className="p-1.5 bg-primary/20 rounded-lg"><Footprints className="text-primary w-4 h-4" /></div>
               <span className="text-[10px] font-bold uppercase text-muted-foreground">Gym Steps</span>
             </div>
-            <p className="text-xl font-bold">{todaySteps}</p>
+            <p className="text-xl font-bold">{todaySteps.toLocaleString()}</p>
             <p className="text-[10px] text-muted-foreground">From today's activity</p>
           </GlassCard>
           
@@ -166,7 +171,7 @@ export default function Dashboard() {
               <div className="p-1.5 bg-accent/20 rounded-lg"><Flame className="text-accent w-4 h-4" /></div>
               <span className="text-[10px] font-bold uppercase text-muted-foreground">Kcal Burned</span>
             </div>
-            <p className="text-xl font-bold">{todayCalories}</p>
+            <p className="text-xl font-bold">{todayCalories.toLocaleString()}</p>
             <p className="text-[10px] text-muted-foreground">From workout activity</p>
           </GlassCard>
         </div>
@@ -255,7 +260,7 @@ export default function Dashboard() {
             <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
             <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mon-Sat Intensity</div>
           </div>
-          <div className="h-[200px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
@@ -274,16 +279,24 @@ export default function Dashboard() {
                   dataKey="calories" 
                   fill="hsl(var(--primary))" 
                   radius={[4, 4, 0, 0]} 
-                  barSize={12}
+                  barSize={10}
                   name="Kcal"
                 />
                 <Bar 
                   dataKey="steps" 
                   fill="hsl(var(--accent))" 
                   radius={[4, 4, 0, 0]} 
-                  barSize={12}
-                  opacity={0.7}
+                  barSize={10}
+                  opacity={0.6}
                   name="Steps"
+                />
+                <Bar 
+                  dataKey="completion" 
+                  fill="hsl(var(--secondary))" 
+                  radius={[4, 4, 0, 0]} 
+                  barSize={10}
+                  opacity={0.8}
+                  name="Done %"
                 />
               </BarChart>
             </ResponsiveContainer>
