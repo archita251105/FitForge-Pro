@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -12,8 +12,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip, CartesianGrid } from "recharts";
-import { useToast } from "@/hooks/use-toast";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 
@@ -31,7 +29,6 @@ interface WorkoutSession {
 }
 
 export default function Dashboard() {
-  const { toast } = useToast();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
@@ -69,38 +66,6 @@ export default function Dashboard() {
     setWaterIntake(newAmount);
     localStorage.setItem(`fitforge_water_${user.uid}`, newAmount.toString());
   };
-
-  const chartData = useMemo(() => {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const today = new Date();
-    const currentDayOfWeek = today.getDay(); // 0 is Sunday
-    
-    // Find the Monday of the current week
-    const monday = new Date(today);
-    const diff = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
-    monday.setDate(today.getDate() + diff);
-    monday.setHours(0, 0, 0, 0);
-
-    return days.map((dayName, index) => {
-      const date = new Date(monday);
-      date.setDate(monday.getDate() + index);
-      const dateStr = date.toDateString();
-
-      const dailySessions = sessions.filter(s => new Date(s.date).toDateString() === dateStr);
-      const totalKcal = dailySessions.reduce((acc, s) => acc + (Number(s.calories) || 0), 0);
-      const totalSteps = dailySessions.reduce((acc, s) => acc + (Number(s.steps) || 0), 0);
-      const avgCompletion = dailySessions.length > 0 
-        ? Math.round(dailySessions.reduce((acc, s) => acc + (Number(s.completionPercentage) || 0), 0) / dailySessions.length) 
-        : 0;
-
-      return {
-        name: dayName,
-        calories: totalKcal,
-        steps: totalSteps,
-        completion: avgCompletion
-      };
-    });
-  }, [sessions]);
 
   if (isUserLoading || !user) {
     return (
@@ -254,54 +219,6 @@ export default function Dashboard() {
             <p className="text-[10px] text-muted-foreground text-right">{sessions.length}/24 Milestone</p>
           </GlassCard>
         </div>
-
-        <GlassCard className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="font-bold flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /> Workout Volume</h3>
-            <div className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Mon-Sat Intensity</div>
-          </div>
-          <div className="h-[240px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
-                />
-                <Tooltip 
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '12px' }}
-                  itemStyle={{ fontSize: '12px' }}
-                />
-                <Bar 
-                  dataKey="calories" 
-                  fill="hsl(var(--primary))" 
-                  radius={[4, 4, 0, 0]} 
-                  barSize={10}
-                  name="Kcal"
-                />
-                <Bar 
-                  dataKey="steps" 
-                  fill="hsl(var(--accent))" 
-                  radius={[4, 4, 0, 0]} 
-                  barSize={10}
-                  opacity={0.6}
-                  name="Steps"
-                />
-                <Bar 
-                  dataKey="completion" 
-                  fill="hsl(var(--secondary))" 
-                  radius={[4, 4, 0, 0]} 
-                  barSize={10}
-                  opacity={0.8}
-                  name="Done %"
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </GlassCard>
 
         <div className="grid grid-cols-2 gap-6">
            <GlassCard className="p-4 relative overflow-hidden">
