@@ -121,49 +121,54 @@ export default function Dashboard() {
       </div>
 
       <div className="px-6 space-y-10">
-        <div className="grid grid-cols-2 gap-4">
+        {/* Activity Metrics Row (Steps, Kcal, Time) */}
+        <div className="grid grid-cols-3 gap-4">
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-primary/20 rounded-lg"><Footprints className="text-primary w-4 h-4" /></div>
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Gym Steps</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground hidden sm:inline">Steps</span>
             </div>
             <p className="text-xl font-bold">{todaySteps.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground">From today's activity</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Gym Steps</p>
           </GlassCard>
           
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-accent/20 rounded-lg"><Flame className="text-accent w-4 h-4" /></div>
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Kcal Burned</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground hidden sm:inline">Kcal</span>
             </div>
             <p className="text-xl font-bold">{todayCalories.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground">From workout activity</p>
-          </GlassCard>
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <GlassCard className="p-4 space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-500/20 rounded-lg"><Ruler className="text-blue-400 w-4 h-4" /></div>
-            </div>
-            <p className="text-xl font-bold">{profile?.bmi || "0.0"}</p>
-            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">BMI</p>
-          </GlassCard>
-          
-          <GlassCard className="p-4 space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-purple-500/20 rounded-lg"><Activity className="text-purple-400 w-4 h-4" /></div>
-            </div>
-            <p className="text-xl font-bold">{profile?.bodyFat || "0.0"}%</p>
-            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Body Fat</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Kcal Burned</p>
           </GlassCard>
 
           <GlassCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-primary/20 rounded-lg"><Clock className="text-primary w-4 h-4" /></div>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground hidden sm:inline">Time</span>
             </div>
             <p className="text-xl font-bold">{todayDuration}</p>
             <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Time (min)</p>
+          </GlassCard>
+        </div>
+
+        {/* Composition Metrics Row (BMI, Body Fat) */}
+        <div className="grid grid-cols-2 gap-4">
+          <GlassCard className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-500/20 rounded-lg"><Ruler className="text-blue-400 w-4 h-4" /></div>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">BMI Index</span>
+            </div>
+            <p className="text-xl font-bold">{profile?.bmi || "0.0"}</p>
+            <p className="text-[10px] text-muted-foreground">Current Analysis</p>
+          </GlassCard>
+          
+          <GlassCard className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-purple-500/20 rounded-lg"><Activity className="text-purple-400 w-4 h-4" /></div>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">Body Fat</span>
+            </div>
+            <p className="text-xl font-bold">{profile?.bodyFat || "0.0"}%</p>
+            <p className="text-[10px] text-muted-foreground">Estimated Level</p>
           </GlassCard>
         </div>
 
